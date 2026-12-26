@@ -11,8 +11,13 @@ adapt discovery and registration.
 `skills/` contains the six investment skills defined by
 [ADR 0004](../docs/adr/0004-investment-decisions.md). Their frontmatter supplies
 the host catalog. The builder checks all discoverable SKILL.md paths against
-the declared inventory. Shared instructions in `WORKSPACE.md` constrain
-evidence selection. Enforcing visibility across conversations requires host support.
+the declared inventory. Each entry states the default reading and writing
+boundaries in its body. [ADR 0005](../docs/adr/0005-result-lifecycle.md)
+defines how results are used. An answer stays in its conversation. There
+is no investment workspace, dossier, index, or implicit retrieval stage.
+Revisiting a particular forecast or instruction requires a specific purpose.
+The host owns conversation retention and access control. It must restrict
+files, memory, search and previous messages to enforce independent inquiry.
 
 The independent Tanyuan component is built from the sibling `tanyuan/` tree.
 The assembler maps its skill resources to `tools/tanyuan/`, renaming its
@@ -21,11 +26,19 @@ retains upstream paths and hashes. Distribution checks verify the mapped bytes.
 
 ### Shared runtime
 
-`runtime/` provides setup, the Tanyuan launcher and a standard-library
-portfolio calculator. The calculator reads bounded JSON from stdin, writes
-results to stdout and has no credentials, storage or network dependencies.
-It checks explicit assumptions and never places orders. The launcher alone
-selects the configured data environment.
+`runtime/` provides the Tanyuan launcher and a standard-library portfolio
+calculator. The calculator reads bounded JSON from stdin, writes results to
+stdout and has no credentials, storage or network dependencies. It computes
+holdings, gaps and period attribution from the opening snapshot and declared
+fills before applying hypothetical orders. Receipt identifiers only detect
+duplicates within a batch. The caller verifies the source and as-of time.
+The calculator cannot authenticate or place trades.
+
+Tanyuan uses a prepared interpreter directly. Only an explicit `ty env --python`
+or `ty env --install` provisions tool state. Bare `ty env` diagnoses readiness
+offline. The launcher binds cache and credential paths even without saved
+configuration, disabling the standalone tool's workspace lookup. The data
+cache is never an investment journal.
 
 ### Host adapters
 
@@ -59,11 +72,11 @@ plugin.json
 package.json
 cordis.patch.yml
 host/{dsh.mjs,catalog.json}
-scripts/{setup.py,runtime.py,rebalance.py}
+scripts/{runtime.py,rebalance.py}
 skills/{expectations,tape,selection,valuation,timing,trade}/SKILL.md
-references/{methods,sources,portfolio-snapshot,rebalance}.md
+references/{methods,sources,rebalance}.md
 tools/tanyuan/{GUIDE.md,bin/ty,bin/ty-upstream,requirements.txt,...}
-README.md INSTALL.md WORKSPACE.md
+README.md INSTALL.md
 ```
 
 The repository-root `plugin/` directory contains the reviewed, tracked release

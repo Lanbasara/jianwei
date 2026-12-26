@@ -180,7 +180,6 @@ def build(out: Path) -> dict:
         copy(upstream / ".env.example", stage / ".env.example")
         binary.chmod(0o755)
         (tool / "bin/ty-upstream").chmod(0o755)
-        (stage / "scripts/setup.py").chmod(0o755)
 
         identity = {"name": distribution["identity"]["name"], "version": version,
                     "description": distribution["identity"]["description"],

@@ -84,9 +84,8 @@ def snapshot(positions: dict[str, Position], cash: Decimal, available: Decimal) 
             "exposures": exposures, "unmapped": invested - sum(exposures.values(), ZERO)}
 
 
-def apply_fill(order: dict, positions: dict[str, Position], cash: Decimal,
-               available: Decimal) -> tuple[Decimal, Decimal, Decimal, Decimal]:
-    fields(order, {"asset", "qty", "price", "fee"}, {"credit"})
+def apply_trade(order: dict, positions: dict[str, Position], cash: Decimal,
+                available: Decimal, *, receipt: bool) -> tuple[Decimal, Decimal, Decimal, Decimal]:
     key = order["asset"]
     require(isinstance(key, str) and key in positions, "未知交易标的")
     p = positions[key]
@@ -95,7 +94,8 @@ def apply_fill(order: dict, positions: dict[str, Position], cash: Decimal,
     require(type(credit) is bool and (qty < 0 or "credit" not in order),
             "只有卖出可声明卖款是否可用")
     price, fee = amount(order["price"]), amount(order["fee"])
-    require(qty != 0 and qty % p.lot == 0, "交易量须为非零整手")
+    require(qty != 0, "交易量不得为零")
+    require(receipt or qty % p.lot == 0, "拟交易量须为整手")
     require(price > 0 and price % p.tick == 0, "交易价格须符合最小价差")
     require(-qty <= p.sellable, "可卖份额不足")
     outlay = qty * price + fee
@@ -107,6 +107,27 @@ def apply_fill(order: dict, positions: dict[str, Position], cash: Decimal,
     p.sellable += min(qty, 0)
     p.basis += outlay
     return cash, available, fee, qty * (price - p.mark)
+
+
+def apply_batch(trades: list, positions: dict[str, Position], cash: Decimal,
+                available: Decimal, *, receipts: bool) -> tuple[dict, dict]:
+    require(isinstance(trades, list) and len(trades) <= 512, "交易列表无效")
+    required = {"asset", "qty", "price", "fee"}
+    if receipts:
+        required.add("ref")
+    seen: set[str] = set()
+    fees = spread = ZERO
+    for trade in trades:
+        fields(trade, required, {"credit"})
+        if receipts:
+            ref = trade["ref"]
+            require(isinstance(ref, str) and bool(re.fullmatch(r"[a-zA-Z0-9_-]{1,32}", ref))
+                    and ref not in seen, "请核对匿名成交回报标识是否有效且唯一")
+            seen.add(ref)
+        cash, available, fee, cost = apply_trade(trade, positions, cash, available, receipt=receipts)
+        fees += fee
+        spread += cost
+    return snapshot(positions, cash, available), {"fees": fees, "spread": spread}
 
 
 def reconcile(position: Position, target: dict) -> dict:
@@ -129,33 +150,15 @@ def shocked_pnl(state: dict, initial: Decimal, returns: dict[str, Decimal]) -> D
 
 
 def calculate(data: dict) -> dict:
-    fields(data, {"cash", "assets"}, {"available", "orders", "scenarios", "end_prices", "targets"})
+    fields(data, {"cash", "assets"}, {"available", "fills", "orders", "scenarios", "end_prices", "targets"})
     cash = amount(data["cash"])
     available = amount(data.get("available", data["cash"]))
     require(available <= cash, "可用现金不能超过账面现金")
     positions = {key: Position.read(value) for key, value in mapping(data["assets"], 128).items()}
     require(bool(positions), "至少提供一个标的")
     before = snapshot(positions, cash, available)
-    orders = data.get("orders", [])
-    require(isinstance(orders, list) and len(orders) <= 512, "交易列表无效")
-    fees = spread = ZERO
-    for order in orders:
-        cash, available, fee, cost = apply_fill(order, positions, cash, available)
-        fees += fee
-        spread += cost
-
-    after = snapshot(positions, cash, available)
-    scenarios = {}
-    for name, changes in mapping(data.get("scenarios", {}), 32).items():
-        require(isinstance(changes, dict) and changes.keys() == positions.keys(),
-                "每个情形须恰好覆盖所有标的")
-        returns = {key: amount(value, -1) for key, value in changes.items()}
-        stay = shocked_pnl(before, before["wealth"], returns)
-        act = shocked_pnl(after, before["wealth"], returns)
-        scenarios[name] = {"stay": stay, "act": act, "difference": act - stay}
-
-    result = {"before": before, "after": after, "fees": fees, "spread": spread,
-              "scenarios": scenarios}
+    current, actual_costs = apply_batch(data.get("fills", []), positions, cash, available, receipts=True)
+    result = {"before": before, "current": current}
     if "targets" in data:
         targets = mapping(data["targets"], 128)
         require(targets.keys() <= positions.keys(), "目标含未知标的")
@@ -167,6 +170,21 @@ def calculate(data: dict) -> dict:
         total = sum(contribution.values(), ZERO)
         result["period"] = {"contribution": contribution, "pnl": total,
                             "wealth": before["wealth"] + total}
+
+    # All factual results are complete before any hypothetical trade is applied.
+    projected, proposed_costs = apply_batch(data.get("orders", []), positions,
+                                           current["cash"], current["available"], receipts=False)
+    result["projected"] = projected
+    result["costs"] = {"fills": actual_costs, "orders": proposed_costs}
+    scenarios = {}
+    for name, changes in mapping(data.get("scenarios", {}), 32).items():
+        require(isinstance(changes, dict) and changes.keys() == positions.keys(),
+                "每个情形须恰好覆盖所有标的")
+        returns = {key: amount(value, -1) for key, value in changes.items()}
+        stay = shocked_pnl(current, current["wealth"], returns)
+        act = shocked_pnl(projected, current["wealth"], returns)
+        scenarios[name] = {"stay": stay, "act": act, "difference": act - stay}
+    result["scenarios"] = scenarios
     return result
 
 

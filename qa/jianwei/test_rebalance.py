@@ -59,16 +59,17 @@ class Rebalance(unittest.TestCase):
         guide = (self.bundle / "references/rebalance.md").read_text(encoding="utf-8")
         example = guide.split("<<'JSON'\n", 1)[1].split("\nJSON\n", 1)[0]
         result = self.run_tool(example)
-        self.assertEqual(Decimal(result["after"]["wealth"]), 3095)
-        self.assertEqual(Decimal(result["after"]["exposures"]["sector"]), 1400)
-        self.assertEqual(Decimal(result["after"]["available"]), 445)
-        self.assertEqual(Decimal(result["scenarios"]["down"]["difference"]), 55)
-        self.assertEqual(Decimal(result["scenarios"]["reverse"]["difference"]), -95)
+        self.assertEqual(Decimal(result["projected"]["wealth"]), 3095)
+        self.assertEqual(Decimal(result["projected"]["exposures"]["sector"]), 1400)
+        self.assertEqual(Decimal(result["projected"]["available"]), 445)
+        self.assertEqual(Decimal(result["current"]["wealth"]), 3097)
+        self.assertEqual(Decimal(result["scenarios"]["down"]["difference"]), -42)
+        self.assertEqual(Decimal(result["scenarios"]["reverse"]["difference"]), -42)
         period = result["period"]
         self.assertEqual(Decimal(period["contribution"]["X"]), 97)
-        self.assertEqual(Decimal(period["contribution"]["Y"]), -202)
-        self.assertEqual(Decimal(period["pnl"]), -105)
-        self.assertEqual(Decimal(period["wealth"]), 2995)
+        self.assertEqual(Decimal(period["contribution"]["Y"]), -100)
+        self.assertEqual(Decimal(period["pnl"]), -3)
+        self.assertEqual(Decimal(period["wealth"]), 3097)
         self.assertEqual(result["gaps"]["X"]["gap"], -100)
         self.assertEqual(result["gaps"]["X"]["remaining"], 0)
 
@@ -76,10 +77,10 @@ class Rebalance(unittest.TestCase):
         result = self.run_tool(portfolio(order("G", -2000, "4.500", credit=True)))
         self.assertEqual(Decimal(result["before"]["wealth"]), 98090)
         self.assertEqual(Decimal(result["before"]["unmapped"]), 37800)
-        self.assertEqual(Decimal(result["after"]["exposures"]["M"]), 23280)
-        self.assertEqual(Decimal(result["after"]["exposures"]["E"]), 2520)
-        self.assertEqual(Decimal(result["after"]["available"]), 29985)
-        self.assertEqual(Decimal(result["after"]["wealth"]), 98085)
+        self.assertEqual(Decimal(result["projected"]["exposures"]["M"]), 23280)
+        self.assertEqual(Decimal(result["projected"]["exposures"]["E"]), 2520)
+        self.assertEqual(Decimal(result["projected"]["available"]), 29985)
+        self.assertEqual(Decimal(result["projected"]["wealth"]), 98085)
         down, reverse = result["scenarios"]["down"], result["scenarios"]["reverse"]
         self.assertEqual(Decimal(down["stay"]), -5922)
         self.assertEqual(Decimal(down["act"]), -5387)
@@ -90,21 +91,65 @@ class Rebalance(unittest.TestCase):
     def test_spread_fees_lots_and_two_stresses(self):
         result = self.run_tool(portfolio(order("G", -2000, "4.500", credit=True),
                                          order("M", -2200, "1.799", credit=True)))
-        self.assertEqual(Decimal(result["after"]["available"]), Decimal("33937.8"))
-        self.assertEqual(Decimal(result["after"]["wealth"]), Decimal("98077.8"))
-        self.assertEqual(Decimal(result["fees"]), 10)
-        self.assertEqual(Decimal(result["spread"]), Decimal("2.2"))
-        self.assertEqual(result["after"]["qty"]["M"], 9800)
+        self.assertEqual(Decimal(result["projected"]["available"]), Decimal("33937.8"))
+        self.assertEqual(Decimal(result["projected"]["wealth"]), Decimal("98077.8"))
+        self.assertEqual(Decimal(result["costs"]["orders"]["fees"]), 10)
+        self.assertEqual(Decimal(result["costs"]["orders"]["spread"]), Decimal("2.2"))
+        self.assertEqual(result["projected"]["qty"]["M"], 9800)
         self.assertEqual(Decimal(result["scenarios"]["down"]["act"]), -4919)
         self.assertEqual(Decimal(result["scenarios"]["reverse"]["act"]), -4424)
 
     def test_confirmed_fills_define_the_new_starting_point(self):
-        result = self.run_tool(portfolio(order("G", -2000, "4.500", credit=True),
-                                         order("E", 3500, "1.500")))
-        self.assertEqual(result["after"]["qty"], {"G": 1000, "M": 12000, "B": 10000, "E": 3500})
-        self.assertEqual(result["after"]["sellable"]["E"], 0)
-        self.assertEqual(Decimal(result["after"]["cash"]), 24730)
-        self.assertEqual(Decimal(result["after"]["exposures"]["E"]), 7770)
+        result = self.run_tool({**portfolio(), "fills": [
+            order("G", -2000, "4.500", credit=True, ref="f1"),
+            order("E", 3500, "1.500", ref="f2")]})
+        self.assertEqual(result["current"]["qty"], {"G": 1000, "M": 12000, "B": 10000, "E": 3500})
+        self.assertEqual(result["current"]["sellable"]["E"], 0)
+        self.assertEqual(Decimal(result["current"]["cash"]), 24730)
+        self.assertEqual(Decimal(result["current"]["exposures"]["E"]), 7770)
+        self.assertEqual(result["current"], result["projected"])
+        self.assertEqual(Decimal(result["costs"]["fills"]["fees"]), 10)
+        self.assertEqual(Decimal(result["costs"]["orders"]["fees"]), 0)
+
+    def test_changed_recommendations_never_rewrite_account_or_history(self):
+        data = {**portfolio(), "fills": [order("E", 400, "1.5", ref="f1")],
+                "targets": {"E": {"qty": 1000, "open_buy": 200, "open_sell": 0}},
+                "end_prices": {"G": "4.5", "M": "1.8", "B": "4.2", "E": "1.6"}}
+        base = self.run_tool(data)
+        self.assertEqual(base["gaps"]["E"]["remaining"], 400)
+        self.assertEqual(Decimal(base["period"]["pnl"]), 35)
+        for proposal in ([order("E", 400, "1.5")], [order("M", -1000, "1.8")]):
+            result = self.run_tool({**data, "orders": proposal})
+            self.assertNotEqual(result["projected"], base["projected"])
+            for field in ("current", "gaps", "period"):
+                self.assertEqual(result[field], base[field])
+            self.assertEqual(result["scenarios"]["down"]["stay"], base["scenarios"]["down"]["stay"])
+        changed = self.run_tool({**data, "targets": {"E": {"qty": 0, "open_buy": 200, "open_sell": 0}}})
+        self.assertEqual(changed["current"], base["current"])
+        self.assertEqual(changed["gaps"]["E"]["excess_buy"], 200)
+        self.assertEqual(changed["gaps"]["E"]["remaining"], -400)
+        self.assertEqual(self.run_tool(portfolio())["current"]["qty"]["E"], 0)
+
+    def test_fills_need_distinct_receipts_and_cannot_be_replayed_as_orders(self):
+        fill = order("E", 400, "1.5", ref="f1")
+        for invalid in ([fill, fill], [order("E", 400, "1.5")], [{**fill, "ref": True}],
+                        [dict(fill, ref="../private-input")], [dict(fill, status="pending")],
+                        [dict(fill, thesis="private-input")], "private-input"):
+            self.run_tool({**portfolio(), "fills": invalid}, reject=True)
+        self.run_tool(portfolio(fill), reject=True)
+
+    def test_verified_partial_execution_can_be_smaller_than_an_order_lot(self):
+        data = {**portfolio(), "fills": [order("E", 37, "1.5", ref="f1")],
+                "targets": {"E": {"qty": 100, "open_buy": 63, "open_sell": 0}}}
+        result = self.run_tool(data)
+        self.assertEqual(result["current"]["qty"]["E"], 37)
+        self.assertEqual(Decimal(result["current"]["cash"]), Decimal("20929.5"))
+        self.assertEqual(result["gaps"]["E"]["remaining"], 0)
+        data["targets"]["E"]["open_buy"] = 0
+        gap = self.run_tool(data)["gaps"]["E"]
+        self.assertEqual(gap["remaining"], 63)
+        self.assertFalse(gap["whole_lots"])
+        self.run_tool({**data, "orders": [order("E", 63, "1.5")]}, reject=True)
 
     def test_unfilled_partial_and_complete_with_the_same_target(self):
         for filled, pending, gap, remaining in (
@@ -112,14 +157,14 @@ class Rebalance(unittest.TestCase):
             (400, 600, 600, 0), (1000, 0, 0, 0),
         ):
             with self.subTest(filled=filled, pending=pending):
-                orders = [order("E", filled, "1.500")] if filled else []
-                result = self.run_tool({**portfolio(*orders), "targets": {
+                ledger = {**portfolio(), "fills": [order("E", filled, "1.500", ref="f1")] if filled else []}
+                result = self.run_tool({**ledger, "targets": {
                     "E": {"qty": 1000, "open_buy": pending, "open_sell": 0}}})
-                self.assertEqual(result["after"]["qty"]["E"], filled)
+                self.assertEqual(result["current"]["qty"]["E"], filled)
                 self.assertEqual(set(result["gaps"]), {"E"})
                 self.assertEqual(result["gaps"]["E"]["gap"], gap)
                 self.assertEqual(result["gaps"]["E"]["remaining"], remaining)
-                self.assertEqual(result["after"], self.run_tool(portfolio(*orders))["after"])
+                self.assertEqual(result["current"], self.run_tool(ledger)["current"])
 
     def test_excess_and_opposite_pending_quantities_stay_visible(self):
         result = self.run_tool({**portfolio(), "targets": {
@@ -135,12 +180,12 @@ class Rebalance(unittest.TestCase):
         sell, buy = order("G", -100, "4.500"), order("E", 200, "1.500")
         data = {**portfolio(sell, buy), "available": 0}
         self.run_tool(data, reject=True)
-        locked = self.run_tool({**data, "orders": [sell]})["after"]
+        locked = self.run_tool({**data, "orders": [sell]})["projected"]
         self.assertEqual(Decimal(locked["cash"]), 21435)
         self.assertEqual(Decimal(locked["available"]), 0)
         sell["credit"] = True
         self.run_tool({**data, "orders": [buy, sell]}, reject=True)
-        self.assertEqual(Decimal(self.run_tool(data)["after"]["available"]), 140)
+        self.assertEqual(Decimal(self.run_tool(data)["projected"]["available"]), 140)
         self.run_tool({**portfolio(buy), "available": 304}, reject=True)
 
     def test_reject_bad_quantities_prices_costs_and_reuse(self):

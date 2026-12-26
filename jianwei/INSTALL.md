@@ -10,6 +10,10 @@
 
 三端均只发现 [README 中的六项](README.md)。已有会话请按宿主提示重载或另开。若仍见旧名，检查实际加载的包版本和重复安装。无需手动修改用户旧资料。
 
+## 直接提问
+
+加载后即可用当前材料提问。没有投资工区初始化、常驻说明、案卷目录或迁移步骤。若曾在宿主里设置自动读取历史的指令、记忆或任务，插件升级不会修改它们。独立重判需要宿主关闭这些输入或使用可见范围受限的上下文。原资料继续由用户管理，只有点名复核时才需要对应的部分。
+
 ## 旧调用需要改哪里
 
 检查技能快捷方式、固定提示、自动任务和脚本中的显式名称。Claude 的 `/jianwei:名称`、DSH 的 `jianwei-名称` 和 Codex 选择器中的旧项一同退出，无兼容别名。
@@ -22,35 +26,37 @@
 | reflect | 问当初那项判断。整笔交易复盘用 trade |
 | explain、research-then-explain、advise-then-explain、reflect-then-explain | 直接追问具体理由或原判断 |
 | report、research-then-report | 不再提供成稿和 HTML 工作流。旧文件仍可按需读取 |
-| setup、tanyuan | 诊断走 scripts/setup.py。原 skills/tanyuan/bin/ty 改用 tools/tanyuan/bin/ty |
+| setup、tanyuan | 删除插件级 `scripts/setup.py`。原 `skills/tanyuan/bin/ty` 改用 `tools/tanyuan/bin/ty`。只有探源需要额外环境时才处理 |
 
-## 运行环境
+## 只有取数需要探源
 
-用 `PLUGIN` 表示宿主实际加载的插件根绝对路径。离线讨论不需要账户。组合复算只用 Python 3.10+ 标准库，见[匿名输入示例](references/rebalance.md)。探源另需 Python 3.10+ 和包内固定依赖。保持当前任务目录。
-
-```sh
-python3 "$PLUGIN/scripts/setup.py" --status
-```
-
-上面只离线检查状态。需要初始化时，选下面一种方式。只读安装或隔离测试请事先把 `JIANWEI_HOME` 设为专用、可写、无符号链接的绝对路径，后续调用保持一致。`ty` 的启动脚本也需要 PATH 中的 python3 至少为 3.10。若宿主默认版本太旧，可用 `"$PREPARED_PYTHON" "$PLUGIN/tools/tanyuan/bin/ty" --version` 这样的方式显式指定。
+用 `PLUGIN` 表示宿主加载的插件根绝对路径。组合复算只用 Python 3.10+ 标准库，见[匿名输入示例](references/rebalance.md)。探源用 Python 3.10+ 和 `tools/tanyuan/requirements.txt` 固定的依赖。已有匹配的环境时直接运行，无须登记或创建配置文件。
 
 ```sh
-# 已有完全匹配 tools/tanyuan/requirements.txt 的环境，可离线复用
-python3 "$PLUGIN/scripts/setup.py" --python "$PREPARED_PYTHON"
-
-# 或显式初始化独立环境，需从 PyPI 安装依赖
-python3 "$PLUGIN/scripts/setup.py"
+TY="$PLUGIN/tools/tanyuan/bin/ty"
+"$TY" env
+"$TY" --version
+"$TY" tools
+"$TY" capabilities --offline
 ```
 
-默认状态在当前安装副本的 `.runtime/`，升级或卸载可能移除。重复初始化保留已有配置。可用 `--env-file` 选择自己管理的私密文件，或在本地编辑生成的空白模板。按需要配置 TUSHARE_TOKEN、TAVILY_API_KEY、DEEPSEEK_API_KEY 和 SEC_CONTACT。不要将值发给模型或提交到仓库。可按进程用 TANYUAN_PYTHON、TANYUAN_ENV_FILE 和 TANYUAN_CACHE 覆盖对应位置。
+上述命令只离线核查。`ty env` 单独执行只显示状态与凭据是否可用。解释器按 `TANYUAN_PYTHON`、之前显式选择的环境、启动器自身的 Python 依次选定。已指定但不可用时报错，不自动更换或下载。宿主默认 python3 太旧时，可直接用 `"$PREPARED_PYTHON" "$TY" --version`。隔离模式下依赖须安装在解释器环境内。
+
+仅在需要持久指定解释器或安装探源依赖时选下列一项。默认使用插件副本的 `.runtime/`，升级或卸载可能移除。只读安装或隔离测试可设置 `JIANWEI_HOME` 为专用、可写、无符号链接的绝对路径。不要把私密配置放在研究目录里。
 
 ```sh
-"$PLUGIN/tools/tanyuan/bin/ty" --version
-"$PLUGIN/tools/tanyuan/bin/ty" tools
-"$PLUGIN/tools/tanyuan/bin/ty" capabilities --offline
+# 保存已有环境的选择，可离线执行
+"$TY" env --python "$PREPARED_PYTHON"
+
+# 或显式准备独立环境，需要时从 PyPI 安装依赖
+"$TY" env --install
 ```
 
-这些命令核实工具可用性。联网查证另需适用的服务权限。操作示例见[取证说明](references/sources.md)。
+以上两种方式均可追加 `--env-file` 选择已有私密配置的绝对路径。重复准备保留已有配置。可在本地编辑生成的 `config.env`，按需配置 TUSHARE_TOKEN、TAVILY_API_KEY、DEEPSEEK_API_KEY 和 SEC_CONTACT。不要将值发给模型或提交到仓库。
+
+探源通过本包的启动器运行。进程中的凭据优先。随后取 `TANYUAN_ENV_FILE` 明确指定的文件、初始化时选定的文件或运行目录的 `config.env`，三者只取首个选定来源，不扫描当前工区的 `.env`。仅指定 `TANYUAN_PYTHON` 时也一样。缓存默认位于运行目录的 `cache/`。覆盖配置和缓存位置时，`TANYUAN_ENV_FILE`、`TANYUAN_CACHE` 使用无符号链接、无上级跳转的绝对路径。不要在任务目录运行独立版探源安装器。
+
+联网查证另需适用的服务权限。操作示例见[取证说明](references/sources.md)。
 
 ## 在新对话里试
 
