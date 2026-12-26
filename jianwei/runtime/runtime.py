@@ -11,7 +11,7 @@ import sys
 import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
-REQUIREMENTS = ROOT / "skills/tanyuan/requirements.txt"
+REQUIREMENTS = ROOT / "tools/tanyuan/requirements.txt"
 CREDENTIALS = ("TUSHARE_TOKEN", "TAVILY_API_KEY", "DEEPSEEK_API_KEY", "SEC_CONTACT")
 
 
@@ -244,5 +244,5 @@ def launch() -> None:
             if not Path(configured).is_file():
                 raise ValueError("所选凭据文件不存在；请重新运行 setup.py --env-file 选择文件。")
             env["TANYUAN_ENV_FILE"] = configured
-    upstream = ROOT / "skills/tanyuan/bin/ty-upstream"
+    upstream = ROOT / "tools/tanyuan/bin/ty-upstream"
     os.execve(str(executable), [str(executable), str(upstream), *sys.argv[1:]], env)

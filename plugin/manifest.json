@@ -1,89 +1,87 @@
 {
   "name": "jianwei",
-  "version": "0.6.1",
+  "version": "0.7.0",
   "files": {
-    ".claude-plugin/plugin.json": "499d4f2fcaa90bcd181d1c1947f73dd1d488e176289d65128dca48c2857640da",
-    ".codex-plugin/plugin.json": "f616b34fbcffcc4ac85220a2b540a5272a5642d050c34a795dfc859cca736d3f",
+    ".claude-plugin/plugin.json": "077bec5d8a0e12b4dd10800b13af0bdffdb71947ef04c244ffcb718d00e9eadd",
+    ".codex-plugin/plugin.json": "8ed45b5f19de30ed7b8293ed1c690c15c3e0261c9b8741b23e6e7def1037a6b5",
     ".env.example": "52ef85bff355038cec1cf85e004b3f38c2d0817dd2dc354dc23f70c22027e2c8",
-    "INSTALL.md": "a46e8e1f2e0ee9d97b96c10ba2fdcb8e1c9a245fa0437a5d01085231dd3fe746",
-    "README.md": "6f1dc6cad91ea0bb8d83968e8d0d9c53294b25f4e221fed7516f2bae6d0223f2",
-    "WORKSPACE.md": "14bfa43df0983a7840d39aa9a9402613fae55c90a3a5cbbf74d017f0005273af",
+    "INSTALL.md": "20a2d4c9c21368a6484b23ed26de479668f871c33fa1f9a0023c068a083a8524",
+    "README.md": "e280446c222f497d07db4073a00fd056f8f9791c46cdc16e17e637b141061460",
+    "WORKSPACE.md": "e384907d3e9e678223a1ee977a4eafdf1713c5a8737bd0355d6fa52253d4cc1f",
     "cordis.patch.yml": "f2be4eb42c32ccf35bbe6346c20ece698e14aef966804f36e3a13c5a2e689147",
-    "host/catalog.json": "d7310606f70ecd74faa8a18aa4604d3d3d95b7be6bbf783893eced5d72e9ca68",
+    "host/catalog.json": "6a6f04914d4873fd0e78790d1d5a2fb4079acdf1ffa31d8bf2fb45cc788340b8",
     "host/dsh.mjs": "83df1812230f47efad9347ff8ca9242a227d95d5647119532a0871b7cfc4fba7",
-    "package.json": "f9fd80f350d481ea05a074d3329f4264348f26dd6f1c9c17fa54b9a9d3252f17",
-    "plugin.json": "af2eb1b4c95f35f01fc4d9ed057bd116c56e1dc3b311347750931041aa1b3ff5",
-    "references/portfolio-snapshot.md": "0506d92b7adf3664372e4de5cfb55fdcd29bb1048822faad21972c1f675a1be0",
-    "scripts/runtime.py": "d7749e5e3ef7deecb1ceed5a723832dd524a6b604e384584ad7046e72ce5e44a",
+    "package.json": "84ee87fc58abb5148ef008cf08926b3f0e77ecaca8bb17ce47d6e585956bdb64",
+    "plugin.json": "9bd708fca0d79ee27cb30ea4bda0f0302863a4eea69109960f2b96802c31d5ab",
+    "references/methods.md": "02221b7f2af1ecb7a2692458f802655ec6f8f45a7b86f3c121f93ff7122e1b3d",
+    "references/portfolio-snapshot.md": "83cca935c3cc2e6a37a4968b337d8e6bc0b60657b1c6341d3e2c9bf836943b32",
+    "references/rebalance.md": "4c4a10bbee1cf7a8f8bbe5e419b2b82255f34958c45c920bf4d8fb74d2708864",
+    "references/sources.md": "a8585b3a42ba3d9b8dbc2d65fb26a43e3c800c081e2932ac2ea4a9ceb112a035",
+    "scripts/rebalance.py": "ddca39151e40946c0938b758a111980bc464c666607fddc6ae63e489367ad963",
+    "scripts/runtime.py": "603f2f03ba89b861f41da6b2871d559de27979f8e30cd6ab3e8cbdd9289ea84c",
     "scripts/setup.py": "eb23c4d9473b245813cf32d3b6b21a7f15c618d4e812f5ef3e8b6c1996fb7b4a",
-    "skills/advise/SKILL.md": "8c083eca3c5e3725ebc47b341fecbf3116e56f4ac29fb00c8e4f087582bf3b09",
-    "skills/advise-then-explain/SKILL.md": "08fb4cd1cf2eb5a4f7ac38353165e522ca133e6e61e5482d784e8058115be479",
-    "skills/discover/SKILL.md": "e782cede4171a31c10df2bf2cfb560ad7ce3b9f9e1b7a243c6ce9472cf09da75",
-    "skills/explain/SKILL.md": "86c967997ee092787d9c56fa490e9e0407005b0da1450df4ff9abb75bd5c8ed4",
-    "skills/portfolio/SKILL.md": "b33daf772034eb6f4423483ebaa89b036ad818c5a9c97120249d46fb34278e4d",
-    "skills/reflect/SKILL.md": "727b6a77d7c2a08e15968fa639f95fa72f3efea74459a3f316c514e90def440e",
-    "skills/reflect-then-explain/SKILL.md": "dc21799e1fd7f20d929e481050f07d78a5f13bc42652d37b840d446325593345",
-    "skills/report/SKILL.md": "24a20d5595a2aadbc1f09d2e64e5be42513a1cb4a60f69566a3b4b0430b3ddb9",
-    "skills/research/SKILL.md": "55ec0366482bfa2756108228bf3f3c104dac2de395143a533a28f7fa267ab173",
-    "skills/research-then-explain/SKILL.md": "5cf5c96e74b5c26f089cc53e56303bc089a6f33b24ef88d52e8984bfaf13ccc8",
-    "skills/research-then-report/SKILL.md": "dcbc29d35b55d5f6eb7dc3d0ab19951c3abaf8c2886f39c2ab86351a4e94e958",
-    "skills/setup/SKILL.md": "85fa6835321b38cbe6bd41de30c940eaa6e83d3d1b2668b94777eecbfab5963d",
-    "skills/tanyuan/SKILL.md": "45bade7f86142d0d41ad93e4d32bc26c5cce3b7c6348b7b2851c38c106dd16ad",
-    "skills/tanyuan/bin/ty": "9c132660825b3308208a289f92c851d6e4f0ebcc7cd1410635320b280490de9c",
-    "skills/tanyuan/bin/ty-upstream": "d251020e678983090e229fcc9a9d731d6b06098992532022103c84ea2d4be214",
-    "skills/tanyuan/references/bili-source.md": "11b74d0da383a48549b2bbe5a3bf38022829183351b0145920d6064e53b9fd65",
-    "skills/tanyuan/references/error-playbook.md": "6f87b4585f1ade29480a89dce7985aebea86afe05ce6e354e9d19e518675810b",
-    "skills/tanyuan/references/evidence-rules.md": "01f57ff00917727be98150b5a2fbe042f0a3c594d0266156b1e21e9006f822d2",
-    "skills/tanyuan/references/fund-workflow.md": "1a00427d66cd6ee3a3539452883edaceab867d28a94e77bb774774a54dd84556",
-    "skills/tanyuan/references/news-layer.md": "6ec8a6e925b674ad7bf0fe43d03b303003694de4159c31a3fda2c1c120ae6a8f",
-    "skills/tanyuan/references/news-recovery.md": "0bceb55cd6ba6fe9bdab0e392a06e5e1875d2457bd01df85b6cdfd68a0197e07",
-    "skills/tanyuan/references/number-style.md": "9f646e6c0c2c82a410737364210f9776c7821895909dde90d8aacc16ec57fec0",
-    "skills/tanyuan/references/search-guide.md": "8abc3dd61fcd33079bfa424a826c28ddb3ee8289691a77f8a5c8f6d790a8f07a",
-    "skills/tanyuan/references/source-matrix.md": "9aa87f45c2c582ce9a1e06378d60f94dce3365c1c2bcd9a9623d9fe44b41227f",
-    "skills/tanyuan/references/source-sets/investment-news.json": "4f4b61b9ae2a2f3ea70aa13898ae9eca6a6035ce60b9ab22c3b9f9746754f1e9",
-    "skills/tanyuan/references/source-sets/policy-news.json": "b94f1bf73c363270cfe0b6e866288ed22974cf08fc4e7a207475bd077c71b013",
-    "skills/tanyuan/references/workflows.md": "c26241233ba6ef4f9a14c3b8f203554ffc5c749e33b80ffb1e6e2498e20e152f",
-    "skills/tanyuan/requirements.txt": "a29f417e4647e162678a2d047690c865ba98fd57aaa9cb31c59741e54d3467ca",
-    "skills/tanyuan/tanyuan/__init__.py": "d241dfbeacfd38253654666bf211d720b41262b93a67399b831d1b2310a16e8c",
-    "skills/tanyuan/tanyuan/bili_source.py": "e100a2b9f181442cb7a136c07c83aa69961f40bb94d940e88073f5a700768fed",
-    "skills/tanyuan/tanyuan/blobs.py": "a05b34ca2e410e75277a15161e0f555685701b56eaa75e5d04f29d07ac53ba34",
-    "skills/tanyuan/tanyuan/cache.py": "7ca04451df33802f5d9a722aa1e86b008420b0305c0eb7b20ede9044235531e0",
-    "skills/tanyuan/tanyuan/cli.py": "9fb6b538d0f4bfc05dda53e6c4775c0f50c44ec2fee583c956707ce3a09fbbb9",
-    "skills/tanyuan/tanyuan/config.py": "09768eab6a0306066847227dd10345e85d7da80ea587187d6f95c0a86411e37b",
-    "skills/tanyuan/tanyuan/dns_worker.py": "df89c7773750b69e574bd3b8fb53a712fa7ba88d94372f1d209c1f38d61519cf",
-    "skills/tanyuan/tanyuan/documents.py": "ae5c0a2b519b1f824e071c6811f9791ce905e47ca94115b8d4264e413fd083ac",
-    "skills/tanyuan/tanyuan/downloads.py": "713aed7363fdc740fe2223cbdb96b40eeca2b9fedf556d6dbbdd85ed27bc78fe",
-    "skills/tanyuan/tanyuan/envelope.py": "cc777ca8ee929616ef50392856c05d731f13cf4981f4bf6af326eb54a4cbee71",
-    "skills/tanyuan/tanyuan/errors.py": "b5678bc862968cf5c97c4959cfc608596a87aaafbaae89d7c3831938d34fe799",
-    "skills/tanyuan/tanyuan/fund_data.py": "1659601f0510250524abf6c7a695f2cff995b5bd603167f6741f50c32cc1e237",
-    "skills/tanyuan/tanyuan/fund_metrics.py": "ead7c8d15d1a1eca561b16b7f830135050bd4a682a72d8b2f8fa3a6dbf84d928",
-    "skills/tanyuan/tanyuan/fund_sources.py": "7aeb2533adbb4614774e83086693f764aa09d5aa4dba1d15c33b0c6d355aa3d7",
-    "skills/tanyuan/tanyuan/garden.py": "7a5cde971b899a4dd4d53a602d6c9cb57e5ec95569ba8f3d9a798cb87e12e0d8",
-    "skills/tanyuan/tanyuan/http.py": "8ecf7f025be576777717c0c134ede6b1216cfbe57ff1b164565dc3cceffcf35e",
-    "skills/tanyuan/tanyuan/interface.py": "31f5420b66a03c802c232507e91ddd7e4eb110a06b8843fa2ce6137a35970861",
-    "skills/tanyuan/tanyuan/pdf_worker.py": "1b9987e881b9739fe28ecfe00d41d83d68013aad8bb34a7c53efa7400b31ce21",
-    "skills/tanyuan/tanyuan/presentation.py": "301de6051e8d3bed24636f4326b28d30a10793fb4d8daaa6d7d63a7463c28d1c",
-    "skills/tanyuan/tanyuan/registry.py": "8b67da3e12ed080e2d41d1566cc6293e41ce42238fd7d5585478a2ac8081fff0",
-    "skills/tanyuan/tanyuan/searchapi.py": "b917573c509b9f4ce9a0a631c742d132d47d2a767e38d3ccd4a84a11852ef0e4",
-    "skills/tanyuan/tanyuan/source_sets.py": "2a442d709b041c06b0a7e6991b88a445a628dcf33bc104639bed8d46e0c10a48",
-    "skills/tanyuan/tanyuan/tools/__init__.py": "163675edb31a83b9da78cda510e473b926545ecca1edcf51da8b8d62e388a9e0",
-    "skills/tanyuan/tanyuan/tools/bili.py": "b38d71c2f6b1630c8f25ef98edd8b5687c77a9448855a0f45300ac24b486c1b6",
-    "skills/tanyuan/tanyuan/tools/capital.py": "4ecc038a428612362dbcbfd166c39b8177f7cd08ccb95b8eccc2f97a21e30810",
-    "skills/tanyuan/tanyuan/tools/entity.py": "fae68ce9216059a7be1a0a24715499c8bdcea18638ebdcda443c0af4487ffbd0",
-    "skills/tanyuan/tanyuan/tools/events.py": "33c8b26f71519dd840bffe802e975fa8f45ed67f2024d07f1c19d668f4fbff83",
-    "skills/tanyuan/tanyuan/tools/filing.py": "bf1f3d09dcf0aa863d9ed27302563c8230607a5c95397d4672e669522decf04b",
-    "skills/tanyuan/tanyuan/tools/fund.py": "1ac3426949be8eea048202ebddeb1c57786578b96e94dfd090d6a3d56312affe",
-    "skills/tanyuan/tanyuan/tools/fundamental.py": "6df38670e626b223f510ee42e714072f86eb7a3b9c2cd433bff66cc947f9498b",
-    "skills/tanyuan/tanyuan/tools/global_.py": "550096f9846c86b260d087c8070e7f1cd481c5587213c2b47851e7aa22d2941b",
-    "skills/tanyuan/tanyuan/tools/history.py": "1a838876ebae08d58d85e3d739d8fe49046c06631c184053b3d26c03b8c8e65c",
-    "skills/tanyuan/tanyuan/tools/industry.py": "6749b55ef5af67230382a9d2aa47166b9e92a38444716d7b88fb55039e94caf0",
-    "skills/tanyuan/tanyuan/tools/macro.py": "28dba8360f58c287dd56b939613b4e5ec600de731708599a143791e505abb3ca",
-    "skills/tanyuan/tanyuan/tools/market.py": "1e4a63d26b5820515bbe5691881d1d1c2f6748fff75fe63499e9a6d472cd43db",
-    "skills/tanyuan/tanyuan/tools/news.py": "ed4e4035bd6fb766afbc1df94f089ab794f543aac25648a10ecd7fdace6daab4",
-    "skills/tanyuan/tanyuan/tools/newsfeed.py": "132850cdfaf81f96e051152856dba23dacd0cf5e1765ad4e0a91ad1a4c067ec8",
-    "skills/tanyuan/tanyuan/tools/search.py": "ceffced4b4ee3a059cc87b9a4047ea1b2a012e402f86ae6e4ce7d2674b249e54",
-    "skills/tanyuan/tanyuan/tushare.py": "ee8bbbb46de5ee366bd8aa672ba5cd63c7cc7e7736fa08392d179de7432aab10",
-    "skills/tanyuan/tanyuan/util.py": "2f833ff4e5522d81d6890c9168cb0d904b929b089e23e75e57e341be491ec69e"
+    "skills/expectations/SKILL.md": "67f3277028e52e6151b4bd32384ab00a143d642b507927c2ae3aa4ed087f7fab",
+    "skills/selection/SKILL.md": "761444afe1ffd3eab0d149b2063963d4140f7c7af057d1300961d77f16f83e56",
+    "skills/tape/SKILL.md": "8dfacc6e70d400ae21c696501e5377f51f3b8283f8ee72a62ff390c617ead1d8",
+    "skills/timing/SKILL.md": "4aae672295f2acd0023046d927b1eeb31f0044c3b097fbe72bc96891a2479b3b",
+    "skills/trade/SKILL.md": "aaf34036113771339a6b246ef20f58dd6e9be611077f66252cec1473d3370b25",
+    "skills/valuation/SKILL.md": "ca438562332947e6a2d6bb8751816e59d57add9e4f0b4c8a07503ecc133641b4",
+    "tools/tanyuan/GUIDE.md": "45bade7f86142d0d41ad93e4d32bc26c5cce3b7c6348b7b2851c38c106dd16ad",
+    "tools/tanyuan/bin/ty": "9c132660825b3308208a289f92c851d6e4f0ebcc7cd1410635320b280490de9c",
+    "tools/tanyuan/bin/ty-upstream": "d251020e678983090e229fcc9a9d731d6b06098992532022103c84ea2d4be214",
+    "tools/tanyuan/references/bili-source.md": "11b74d0da383a48549b2bbe5a3bf38022829183351b0145920d6064e53b9fd65",
+    "tools/tanyuan/references/error-playbook.md": "6f87b4585f1ade29480a89dce7985aebea86afe05ce6e354e9d19e518675810b",
+    "tools/tanyuan/references/evidence-rules.md": "01f57ff00917727be98150b5a2fbe042f0a3c594d0266156b1e21e9006f822d2",
+    "tools/tanyuan/references/fund-workflow.md": "1a00427d66cd6ee3a3539452883edaceab867d28a94e77bb774774a54dd84556",
+    "tools/tanyuan/references/news-layer.md": "6ec8a6e925b674ad7bf0fe43d03b303003694de4159c31a3fda2c1c120ae6a8f",
+    "tools/tanyuan/references/news-recovery.md": "0bceb55cd6ba6fe9bdab0e392a06e5e1875d2457bd01df85b6cdfd68a0197e07",
+    "tools/tanyuan/references/number-style.md": "9f646e6c0c2c82a410737364210f9776c7821895909dde90d8aacc16ec57fec0",
+    "tools/tanyuan/references/search-guide.md": "8abc3dd61fcd33079bfa424a826c28ddb3ee8289691a77f8a5c8f6d790a8f07a",
+    "tools/tanyuan/references/source-matrix.md": "9aa87f45c2c582ce9a1e06378d60f94dce3365c1c2bcd9a9623d9fe44b41227f",
+    "tools/tanyuan/references/source-sets/investment-news.json": "4f4b61b9ae2a2f3ea70aa13898ae9eca6a6035ce60b9ab22c3b9f9746754f1e9",
+    "tools/tanyuan/references/source-sets/policy-news.json": "b94f1bf73c363270cfe0b6e866288ed22974cf08fc4e7a207475bd077c71b013",
+    "tools/tanyuan/references/workflows.md": "c26241233ba6ef4f9a14c3b8f203554ffc5c749e33b80ffb1e6e2498e20e152f",
+    "tools/tanyuan/requirements.txt": "a29f417e4647e162678a2d047690c865ba98fd57aaa9cb31c59741e54d3467ca",
+    "tools/tanyuan/tanyuan/__init__.py": "d241dfbeacfd38253654666bf211d720b41262b93a67399b831d1b2310a16e8c",
+    "tools/tanyuan/tanyuan/bili_source.py": "e100a2b9f181442cb7a136c07c83aa69961f40bb94d940e88073f5a700768fed",
+    "tools/tanyuan/tanyuan/blobs.py": "a05b34ca2e410e75277a15161e0f555685701b56eaa75e5d04f29d07ac53ba34",
+    "tools/tanyuan/tanyuan/cache.py": "7ca04451df33802f5d9a722aa1e86b008420b0305c0eb7b20ede9044235531e0",
+    "tools/tanyuan/tanyuan/cli.py": "9fb6b538d0f4bfc05dda53e6c4775c0f50c44ec2fee583c956707ce3a09fbbb9",
+    "tools/tanyuan/tanyuan/config.py": "09768eab6a0306066847227dd10345e85d7da80ea587187d6f95c0a86411e37b",
+    "tools/tanyuan/tanyuan/dns_worker.py": "df89c7773750b69e574bd3b8fb53a712fa7ba88d94372f1d209c1f38d61519cf",
+    "tools/tanyuan/tanyuan/documents.py": "ae5c0a2b519b1f824e071c6811f9791ce905e47ca94115b8d4264e413fd083ac",
+    "tools/tanyuan/tanyuan/downloads.py": "713aed7363fdc740fe2223cbdb96b40eeca2b9fedf556d6dbbdd85ed27bc78fe",
+    "tools/tanyuan/tanyuan/envelope.py": "cc777ca8ee929616ef50392856c05d731f13cf4981f4bf6af326eb54a4cbee71",
+    "tools/tanyuan/tanyuan/errors.py": "b5678bc862968cf5c97c4959cfc608596a87aaafbaae89d7c3831938d34fe799",
+    "tools/tanyuan/tanyuan/fund_data.py": "1659601f0510250524abf6c7a695f2cff995b5bd603167f6741f50c32cc1e237",
+    "tools/tanyuan/tanyuan/fund_metrics.py": "ead7c8d15d1a1eca561b16b7f830135050bd4a682a72d8b2f8fa3a6dbf84d928",
+    "tools/tanyuan/tanyuan/fund_sources.py": "7aeb2533adbb4614774e83086693f764aa09d5aa4dba1d15c33b0c6d355aa3d7",
+    "tools/tanyuan/tanyuan/garden.py": "7a5cde971b899a4dd4d53a602d6c9cb57e5ec95569ba8f3d9a798cb87e12e0d8",
+    "tools/tanyuan/tanyuan/http.py": "8ecf7f025be576777717c0c134ede6b1216cfbe57ff1b164565dc3cceffcf35e",
+    "tools/tanyuan/tanyuan/interface.py": "31f5420b66a03c802c232507e91ddd7e4eb110a06b8843fa2ce6137a35970861",
+    "tools/tanyuan/tanyuan/pdf_worker.py": "1b9987e881b9739fe28ecfe00d41d83d68013aad8bb34a7c53efa7400b31ce21",
+    "tools/tanyuan/tanyuan/presentation.py": "301de6051e8d3bed24636f4326b28d30a10793fb4d8daaa6d7d63a7463c28d1c",
+    "tools/tanyuan/tanyuan/registry.py": "8b67da3e12ed080e2d41d1566cc6293e41ce42238fd7d5585478a2ac8081fff0",
+    "tools/tanyuan/tanyuan/searchapi.py": "b917573c509b9f4ce9a0a631c742d132d47d2a767e38d3ccd4a84a11852ef0e4",
+    "tools/tanyuan/tanyuan/source_sets.py": "2a442d709b041c06b0a7e6991b88a445a628dcf33bc104639bed8d46e0c10a48",
+    "tools/tanyuan/tanyuan/tools/__init__.py": "163675edb31a83b9da78cda510e473b926545ecca1edcf51da8b8d62e388a9e0",
+    "tools/tanyuan/tanyuan/tools/bili.py": "b38d71c2f6b1630c8f25ef98edd8b5687c77a9448855a0f45300ac24b486c1b6",
+    "tools/tanyuan/tanyuan/tools/capital.py": "4ecc038a428612362dbcbfd166c39b8177f7cd08ccb95b8eccc2f97a21e30810",
+    "tools/tanyuan/tanyuan/tools/entity.py": "fae68ce9216059a7be1a0a24715499c8bdcea18638ebdcda443c0af4487ffbd0",
+    "tools/tanyuan/tanyuan/tools/events.py": "33c8b26f71519dd840bffe802e975fa8f45ed67f2024d07f1c19d668f4fbff83",
+    "tools/tanyuan/tanyuan/tools/filing.py": "bf1f3d09dcf0aa863d9ed27302563c8230607a5c95397d4672e669522decf04b",
+    "tools/tanyuan/tanyuan/tools/fund.py": "1ac3426949be8eea048202ebddeb1c57786578b96e94dfd090d6a3d56312affe",
+    "tools/tanyuan/tanyuan/tools/fundamental.py": "6df38670e626b223f510ee42e714072f86eb7a3b9c2cd433bff66cc947f9498b",
+    "tools/tanyuan/tanyuan/tools/global_.py": "550096f9846c86b260d087c8070e7f1cd481c5587213c2b47851e7aa22d2941b",
+    "tools/tanyuan/tanyuan/tools/history.py": "1a838876ebae08d58d85e3d739d8fe49046c06631c184053b3d26c03b8c8e65c",
+    "tools/tanyuan/tanyuan/tools/industry.py": "6749b55ef5af67230382a9d2aa47166b9e92a38444716d7b88fb55039e94caf0",
+    "tools/tanyuan/tanyuan/tools/macro.py": "28dba8360f58c287dd56b939613b4e5ec600de731708599a143791e505abb3ca",
+    "tools/tanyuan/tanyuan/tools/market.py": "1e4a63d26b5820515bbe5691881d1d1c2f6748fff75fe63499e9a6d472cd43db",
+    "tools/tanyuan/tanyuan/tools/news.py": "ed4e4035bd6fb766afbc1df94f089ab794f543aac25648a10ecd7fdace6daab4",
+    "tools/tanyuan/tanyuan/tools/newsfeed.py": "132850cdfaf81f96e051152856dba23dacd0cf5e1765ad4e0a91ad1a4c067ec8",
+    "tools/tanyuan/tanyuan/tools/search.py": "ceffced4b4ee3a059cc87b9a4047ea1b2a012e402f86ae6e4ce7d2674b249e54",
+    "tools/tanyuan/tanyuan/tushare.py": "ee8bbbb46de5ee366bd8aa672ba5cd63c7cc7e7736fa08392d179de7432aab10",
+    "tools/tanyuan/tanyuan/util.py": "2f833ff4e5522d81d6890c9168cb0d904b929b089e23e75e57e341be491ec69e"
   },
   "components": {
     "tanyuan": {
@@ -146,42 +144,24 @@
         "skills/tanyuan/tanyuan/util.py": "2f833ff4e5522d81d6890c9168cb0d904b929b089e23e75e57e341be491ec69e"
       }
     },
-    "setup": {
-      "sha256": "85fa6835321b38cbe6bd41de30c940eaa6e83d3d1b2668b94777eecbfab5963d"
+    "expectations": {
+      "sha256": "67f3277028e52e6151b4bd32384ab00a143d642b507927c2ae3aa4ed087f7fab"
     },
-    "discover": {
-      "sha256": "e782cede4171a31c10df2bf2cfb560ad7ce3b9f9e1b7a243c6ce9472cf09da75"
+    "tape": {
+      "sha256": "8dfacc6e70d400ae21c696501e5377f51f3b8283f8ee72a62ff390c617ead1d8"
     },
-    "research": {
-      "sha256": "55ec0366482bfa2756108228bf3f3c104dac2de395143a533a28f7fa267ab173"
+    "selection": {
+      "sha256": "761444afe1ffd3eab0d149b2063963d4140f7c7af057d1300961d77f16f83e56"
     },
-    "portfolio": {
-      "sha256": "b33daf772034eb6f4423483ebaa89b036ad818c5a9c97120249d46fb34278e4d"
+    "valuation": {
+      "sha256": "ca438562332947e6a2d6bb8751816e59d57add9e4f0b4c8a07503ecc133641b4"
     },
-    "advise": {
-      "sha256": "8c083eca3c5e3725ebc47b341fecbf3116e56f4ac29fb00c8e4f087582bf3b09"
+    "timing": {
+      "sha256": "4aae672295f2acd0023046d927b1eeb31f0044c3b097fbe72bc96891a2479b3b"
     },
-    "reflect": {
-      "sha256": "727b6a77d7c2a08e15968fa639f95fa72f3efea74459a3f316c514e90def440e"
-    },
-    "explain": {
-      "sha256": "86c967997ee092787d9c56fa490e9e0407005b0da1450df4ff9abb75bd5c8ed4"
-    },
-    "report": {
-      "sha256": "24a20d5595a2aadbc1f09d2e64e5be42513a1cb4a60f69566a3b4b0430b3ddb9"
-    },
-    "research-then-report": {
-      "sha256": "dcbc29d35b55d5f6eb7dc3d0ab19951c3abaf8c2886f39c2ab86351a4e94e958"
-    },
-    "research-then-explain": {
-      "sha256": "5cf5c96e74b5c26f089cc53e56303bc089a6f33b24ef88d52e8984bfaf13ccc8"
-    },
-    "advise-then-explain": {
-      "sha256": "08fb4cd1cf2eb5a4f7ac38353165e522ca133e6e61e5482d784e8058115be479"
-    },
-    "reflect-then-explain": {
-      "sha256": "dc21799e1fd7f20d929e481050f07d78a5f13bc42652d37b840d446325593345"
+    "trade": {
+      "sha256": "aaf34036113771339a6b246ef20f58dd6e9be611077f66252cec1473d3370b25"
     }
   },
-  "entry_adaptation": "skills/tanyuan/bin/ty is the Jianwei launcher; ty-upstream preserves the original entry."
+  "entry_adaptation": "skills/tanyuan/ maps to tools/tanyuan/ with SKILL.md as GUIDE.md and bin/ty as bin/ty-upstream. bin/ty is the Jianwei launcher."
 }

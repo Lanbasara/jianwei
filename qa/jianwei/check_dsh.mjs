@@ -9,22 +9,16 @@ assert.deepEqual(plugin.inject, ['skills']);
 const definitions = [];
 plugin.apply({ skills: { register: definition => definitions.push(definition) } });
 assert.deepEqual(definitions.map(d => d.name), [
-  'jianwei-setup',
-  'jianwei-tanyuan',
-  'jianwei-discover',
-  'jianwei-research',
-  'jianwei-portfolio',
-  'jianwei-advise',
-  'jianwei-reflect',
-  'jianwei-explain',
-  'jianwei-report',
-  'jianwei-research-then-report',
-  'jianwei-research-then-explain',
-  'jianwei-advise-then-explain',
-  'jianwei-reflect-then-explain',
+  'jianwei-expectations',
+  'jianwei-tape',
+  'jianwei-selection',
+  'jianwei-valuation',
+  'jianwei-timing',
+  'jianwei-trade',
 ]);
 for (const definition of definitions) {
   const source = readFileSync(definition.path, 'utf8');
+  assert.equal(definition.description, source.match(/^description: (.+)$/m)[1]);
   assert.equal(definition.content, source.replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n/, '').trim());
   assert.equal(definition.resourceBase.path, dirname(definition.path));
   assert.deepEqual(definition.invocation, { modelInvocable: true, userInvocable: true });

@@ -19,7 +19,7 @@
       "network": false,
       "credentials": "none",
       "runner": "jianwei-unit",
-      "files": ["qa/jianwei/test_distribution.py"]
+      "files": ["qa/jianwei/test_distribution.py", "qa/jianwei/test_rebalance.py"]
     },
     {
       "id": "tanyuan-offline",

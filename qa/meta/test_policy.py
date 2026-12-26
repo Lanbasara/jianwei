@@ -557,6 +557,17 @@ class SelectionTests(unittest.TestCase):
         self.assertNotIn("VOLTA_HOME", base)
         self.assertEqual(child["VOLTA_HOME"], "/tools/.volta")
 
+    def test_linked_node_shim_locates_installed_toolchain_with_isolated_home(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder).resolve()
+            shim = root / ".volta/bin/volta-shim"
+            shim.parent.mkdir(parents=True)
+            shim.touch(mode=0o700)
+            (shim.parent / "node").symlink_to(shim)
+            (root / "node").symlink_to(shim.parent / "node")
+            child = qa_run.node_child_environment({"PATH": str(root)})
+            self.assertEqual(child["VOLTA_HOME"], str(root / ".volta"))
+
     def test_credentials_none_suite_scrubs_secrets_before_runner(self):
         captured: list[dict[str, str]] = []
         item = {"id": "jianwei-unit", "runner": "jianwei-unit", "execution": "ci",

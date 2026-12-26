@@ -2,6 +2,7 @@
 import hashlib
 import json
 import os
+import re
 from pathlib import Path
 import shutil
 import subprocess
@@ -14,6 +15,9 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts"))
 from build_jianwei import build, relative_file, target_path
 import build_jianwei
+
+
+SKILLS = ["expectations","tape","selection","valuation","timing","trade"]
 
 
 class Distribution(unittest.TestCase):
@@ -35,7 +39,7 @@ class Distribution(unittest.TestCase):
         self.env.update(JIANWEI_HOME=str(self.home), PYTHONDONTWRITEBYTECODE="1")
 
     def run_cli(self, args, *, cwd=None, env=None):
-        return subprocess.run([sys.executable, str(self.bundle / "skills/tanyuan/bin/ty"), *args],
+        return subprocess.run([sys.executable, str(self.bundle / "tools/tanyuan/bin/ty"), *args],
                               env=env or self.env, cwd=cwd or self.work, capture_output=True, text=True)
 
     def setup_runtime(self, *args):
@@ -48,13 +52,12 @@ class Distribution(unittest.TestCase):
         for relative, digest in manifest["files"].items():
             self.assertEqual(hashlib.sha256((self.bundle / relative).read_bytes()).hexdigest(), digest)
         for relative, digest in manifest["components"]["tanyuan"]["source_files"].items():
-            path = self.bundle / relative
-            if relative == "skills/tanyuan/bin/ty":
-                path = path.with_name("ty-upstream")
+            self.assertTrue(relative.startswith("skills/tanyuan/"))
+            suffix = relative.removeprefix("skills/tanyuan/")
+            target = {"SKILL.md": "GUIDE.md", "bin/ty": "bin/ty-upstream"}.get(suffix, suffix)
+            path = self.bundle / "tools/tanyuan" / target
             self.assertEqual(hashlib.sha256(path.read_bytes()).hexdigest(), digest)
-        for name in ("setup", "discover", "research", "portfolio", "advise", "reflect", "explain", "report",
-                     "research-then-report", "research-then-explain",
-                     "advise-then-explain", "reflect-then-explain"):
+        for name in SKILLS:
             self.assertEqual((self.bundle / f"skills/{name}/SKILL.md").read_bytes(),
                              (ROOT / f"jianwei/skills/{name}/SKILL.md").read_bytes())
         self.assertEqual((self.bundle / "references/portfolio-snapshot.md").read_bytes(),
@@ -73,7 +76,7 @@ class Distribution(unittest.TestCase):
         self.assertEqual(actual, declared)
         self.assertFalse(any(path.name == "SKILL.md" for path in (source / "adapters").rglob("*")))
         self.assertEqual(set(distribution["runtime_files"]), {
-            "runtime/runtime.py", "runtime/setup.py", "runtime/ty-launcher"
+            "runtime/runtime.py", "runtime/setup.py", "runtime/ty-launcher", "runtime/rebalance.py"
         })
 
     def test_dsh_files_are_derived_from_the_complete_payload(self):
@@ -103,23 +106,33 @@ class Distribution(unittest.TestCase):
         self.assertNotIn("unlisted.txt", package["files"])
         self.assertFalse((bundle / "unlisted.txt").exists())
 
-    def test_composed_workflows_reference_skills_in_order(self):
-        workflows = (
-            ("research-then-report", "research", "report"),
-            ("research-then-explain", "research", "explain"),
-            ("advise-then-explain", "advise", "explain"),
-            ("reflect-then-explain", "reflect", "explain"),
-        )
+    def test_only_six_entries_and_all_local_reading_paths_resolve(self):
         for root in (ROOT / "jianwei", self.bundle):
-            for name, analysis, presentation in workflows:
-                with self.subTest(root=root, workflow=name):
-                    workflow = root / f"skills/{name}/SKILL.md"
-                    content = workflow.read_text(encoding="utf-8")
-                    analysis_link = f"[{analysis}](../{analysis}/SKILL.md)"
-                    presentation_link = f"[{presentation}](../{presentation}/SKILL.md)"
-                    self.assertLess(content.index(analysis_link), content.index(presentation_link))
-                    for target in (analysis, presentation):
-                        self.assertTrue((workflow.parent / f"../{target}/SKILL.md").resolve().is_file())
+            entries = {root / "skills" / name / "SKILL.md" for name in SKILLS}
+            self.assertEqual(set(root.rglob("SKILL.md")), entries)
+            for entry in entries:
+                self.assertIn("(../../WORKSPACE.md)", entry.read_text(encoding="utf-8"))
+            docs = {*entries, *root.glob("references/*.md"), root / "README.md",
+                    root / "INSTALL.md", root / "WORKSPACE.md"}
+            for path in docs:
+                for link in re.findall(r"\]\(([^)]+)\)", path.read_text(encoding="utf-8")):
+                    if link.startswith("https://"):
+                        continue
+                    target = (path.parent / link.split("#")[0]).resolve()
+                    self.assertTrue(target.is_relative_to(root) and target.is_file(), (path, link))
+
+    def test_undeclared_discovery_and_component_overwrite_fail(self):
+        source = self.work / "owned"
+        shutil.copytree(ROOT / "jianwei", source)
+        config = source / "distribution.json"
+        distribution = json.loads(config.read_text(encoding="utf-8"))
+        for target in ("other/SKILL.md", "tools/tanyuan/GUIDE.md", "./tools/tanyuan/GUIDE.md"):
+            with self.subTest(target=target):
+                distribution["common_files"]["PHILOSOPHY.md"] = target
+                config.write_text(json.dumps(distribution), encoding="utf-8")
+                with patch.object(build_jianwei, "SOURCE", source), patch.object(build_jianwei, "CONFIG", config):
+                    with self.assertRaises(ValueError):
+                        build(self.work / "invalid")
 
     def test_distribution_paths_reject_escape_and_links(self):
         with self.assertRaises(ValueError):
@@ -145,6 +158,8 @@ class Distribution(unittest.TestCase):
             self.assertEqual({key: manifest[key] for key in identity_fields},
                              {key: portable[key] for key in identity_fields})
         catalog = json.loads((self.bundle / "host/catalog.json").read_text(encoding="utf-8"))
+        self.assertEqual(distribution["skills"], SKILLS)
+        self.assertEqual(codex["skills"], "./skills/")
         self.assertEqual([entry["name"] for entry in catalog], distribution["skills"])
         self.assertEqual(sorted(path.name for path in (self.bundle / "skills").iterdir()),
                          sorted(distribution["skills"]))
@@ -157,12 +172,9 @@ class Distribution(unittest.TestCase):
             self.assertFalse(forbidden.intersection(path.relative_to(self.bundle).parts), path)
             if path.is_file():
                 self.assertNotIn(str(ROOT).encode(), path.read_bytes(), path)
-        self.assertTrue((self.bundle / "skills/report/SKILL.md").is_file())
-        self.assertTrue((self.bundle / "skills/advise/SKILL.md").is_file())
-        self.assertTrue((self.bundle / "skills/portfolio/SKILL.md").is_file())
-        self.assertTrue((self.bundle / "skills/reflect/SKILL.md").is_file())
-        self.assertTrue((self.bundle / "skills/explain/SKILL.md").is_file())
-        self.assertTrue((self.bundle / "skills/research-then-report/SKILL.md").is_file())
+        for item in ("scripts/setup.py", "scripts/rebalance.py", "tools/tanyuan/GUIDE.md",
+                     "tools/tanyuan/bin/ty", "tools/tanyuan/bin/ty-upstream"):
+            self.assertTrue((self.bundle / item).is_file(), item)
 
     def test_unconfigured_launcher_gives_exact_setup_path_without_writing(self):
         result = self.run_cli(["--version"])
@@ -266,7 +278,7 @@ class Distribution(unittest.TestCase):
         probe = self.work / "probe bundle"
         shutil.copytree(self.bundle, probe)
         # This test-only entry inspects the real upstream config module.
-        (probe / "skills/tanyuan/bin/ty-upstream").write_text(
+        (probe / "tools/tanyuan/bin/ty-upstream").write_text(
             "import json,sys,os\nfrom pathlib import Path\n"
             "sys.path.insert(0,str(Path(__file__).resolve().parents[1]))\n"
             "from tanyuan.config import secret,CACHE_DIR\n"
@@ -276,7 +288,7 @@ class Distribution(unittest.TestCase):
         config.write_text("TUSHARE_TOKEN=override-fixture\n", encoding="utf-8")
         cache = self.work / "selected cache"
         env = dict(self.env, TANYUAN_ENV_FILE=str(config), TANYUAN_CACHE=str(cache))
-        result = subprocess.run([sys.executable, str(probe / "skills/tanyuan/bin/ty")],
+        result = subprocess.run([sys.executable, str(probe / "tools/tanyuan/bin/ty")],
                                 cwd=self.work, env=env, capture_output=True, text=True, check=True)
         self.assertEqual(json.loads(result.stdout), {"selected": True, "cache": str(cache), "cwd": str(self.work)})
 
@@ -284,12 +296,12 @@ class Distribution(unittest.TestCase):
         self.assertEqual(self.setup_runtime().returncode, 0)
         probe = self.work / "cache probe bundle"
         shutil.copytree(self.bundle, probe)
-        (probe / "skills/tanyuan/bin/ty-upstream").write_text(
+        (probe / "tools/tanyuan/bin/ty-upstream").write_text(
             "import json,sys\nfrom pathlib import Path\n"
             "sys.path.insert(0,str(Path(__file__).resolve().parents[1]))\n"
             "from tanyuan.config import CACHE_DIR\n"
             "print(json.dumps({'cache':str(CACHE_DIR)}))\n", encoding="utf-8")
-        result = subprocess.run([sys.executable, str(probe / "skills/tanyuan/bin/ty")],
+        result = subprocess.run([sys.executable, str(probe / "tools/tanyuan/bin/ty")],
                                 cwd=self.work, env=self.env, capture_output=True, text=True, check=True)
         self.assertEqual(json.loads(result.stdout), {"cache": str(self.home / "cache")})
 
@@ -319,7 +331,7 @@ class Distribution(unittest.TestCase):
         outside = self.work / "outside pointers"
         outside.mkdir()
         dependency = hashlib.sha256(
-            (self.bundle / "skills/tanyuan/requirements.txt").read_bytes()
+            (self.bundle / "tools/tanyuan/requirements.txt").read_bytes()
         ).hexdigest()[:16]
         (outside / f"{dependency}.python").write_text(str(sys.executable) + "\n", encoding="utf-8")
         (self.home / "runtimes").symlink_to(outside, target_is_directory=True)

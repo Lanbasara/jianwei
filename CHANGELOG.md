@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.7.0 - Unreleased
+
+- Replace the previous investment, writing and workflow entries with six
+  skills for expectations, tape, selection, valuation, timing and trade.
+  See [explicit call migration](jianwei/INSTALL.md). Existing records remain readable.
+- Form a dated forecast before consulting prior opinions. Separate desired
+  holdings from actual fills and revise only affected decisions.
+- Add an offline portfolio calculator for cash, trade costs, exposure,
+  attribution and paired price shocks. Move the bundled Tanyuan 0.7.0 CLI to
+  `tools/tanyuan/bin/ty`. Keep setup at `scripts/setup.py`.
+
 ## 0.6.1 - 2026-11-15
 
 - Clarify that the workspace is a historical archive: completed cases preserve

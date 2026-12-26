@@ -12,7 +12,9 @@ diff -qr plugin /tmp/jianwei-check
 python3 qa/run.py --suite marketplace-contract
 ```
 
-`test_distribution.py` 检查源码分层与 adapter 清单、三端身份和技能集合一致、组件与原文一致、发布边界、未配置时的明确提示、跨目录调用、配置优先级、凭据保留以及链接目录拒绝。配置测试仅使用临时假值。`check_dsh.mjs` 检查注册接口、命名空间、正文和资源路径，不启动 DSH 或模型。
+`test_distribution.py` 检查六个技能的发现路径和文档链接、探源映射前后的字节、各端清单、发布边界、启动器与隔离配置。配置测试只用临时假值。`check_dsh.mjs` 对照注册接口、名称、描述、正文和资源路径，不启动 DSH 或模型。
+
+`test_rebalance.py` 从新包启动本地计算器，复算文档示例及虚构情形，覆盖持仓贡献、费用、整手、价差、卖款可用性、重复暴露和相反冲击。无效数据必须失败且不得回显输入。两份 Python 测试均注册在 `jianwei-unit`。
 
 整包由 `scripts/build_jianwei.py` 生成到一个尚不存在的临时路径；构建拒绝覆盖已有输出。仓根 `plugin/` 是受追踪的已验证发布树，禁止直接编辑或原地覆盖。先验证 fresh build，再比较并替换 `plugin/`。测试和开发材料不进入发布包。
 

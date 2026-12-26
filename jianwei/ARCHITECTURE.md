@@ -8,22 +8,24 @@ adapt discovery and registration.
 
 ### Product capabilities
 
-`skills/` contains skills owned by Jianwei. Tanyuan remains independently
-maintained in the workspace sibling `tanyuan/` tree and is assembled as
-`skills/tanyuan/` by `scripts/build_jianwei.py`. The assembled skill frontmatter
-is the source for generated host catalogs.
+`skills/` contains the six investment skills defined by
+[ADR 0004](../docs/adr/0004-investment-decisions.md). Their frontmatter supplies
+the host catalog. The builder checks all discoverable SKILL.md paths against
+the declared inventory. Shared instructions in `WORKSPACE.md` constrain
+evidence selection. Enforcing visibility across conversations requires host support.
 
-Capability decisions:
-
-- [Independent investment explanation](../docs/adr/0001-investment-explain.md).
-- [Opt-in analysis and explanation workflows](../docs/adr/0002-analysis-then-explain.md).
-- [Evidence reading views and independent opportunity discovery](../docs/adr/0003-evidence-views-and-open-research.md).
+The independent Tanyuan component is built from the sibling `tanyuan/` tree.
+The assembler maps its skill resources to `tools/tanyuan/`, renaming its
+SKILL.md to GUIDE.md and bin/ty to bin/ty-upstream. The component manifest
+retains upstream paths and hashes. Distribution checks verify the mapped bytes.
 
 ### Shared runtime
 
-`runtime/` contains setup and launch behavior used identically by every host.
-The builder maps these source files to their stable release paths under
-`scripts/` and `skills/tanyuan/bin/`.
+`runtime/` provides setup, the Tanyuan launcher and a standard-library
+portfolio calculator. The calculator reads bounded JSON from stdin, writes
+results to stdout and has no credentials, storage or network dependencies.
+It checks explicit assumptions and never places orders. The launcher alone
+selects the configured data environment.
 
 ### Host adapters
 
@@ -57,10 +59,11 @@ plugin.json
 package.json
 cordis.patch.yml
 host/{dsh.mjs,catalog.json}
-scripts/{setup.py,runtime.py}
-skills/{setup,tanyuan,discover,research,portfolio,advise,reflect,explain,report}
-skills/{research-then-report,research-then-explain,advise-then-explain,reflect-then-explain}
-references/portfolio-snapshot.md
+scripts/{setup.py,runtime.py,rebalance.py}
+skills/{expectations,tape,selection,valuation,timing,trade}/SKILL.md
+references/{methods,sources,portfolio-snapshot,rebalance}.md
+tools/tanyuan/{GUIDE.md,bin/ty,bin/ty-upstream,requirements.txt,...}
+README.md INSTALL.md WORKSPACE.md
 ```
 
 The repository-root `plugin/` directory contains the reviewed, tracked release
