@@ -14,6 +14,8 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[1]
 REQUIREMENTS = ROOT / "tools/tanyuan/requirements.txt"
 CREDENTIALS = ("TUSHARE_TOKEN", "TAVILY_API_KEY", "DEEPSEEK_API_KEY", "SEC_CONTACT")
+OPTIONAL_SETTINGS = ("BILI_SOURCE_ORIGIN", "BILI_SOURCE_STATE")
+OVERRIDES = ("JIANWEI_HOME", "TANYUAN_PYTHON", "TANYUAN_ENV_FILE", "TANYUAN_CACHE")
 
 
 def reject_symlink_components(path: Path) -> None:
@@ -120,10 +122,11 @@ def _selected_config(home: Path) -> Path:
 
 
 def _credential_status(config: Path) -> dict[str, bool]:
+    names = CREDENTIALS + OPTIONAL_SETTINGS
     file_values: dict[str, bool] = {}
     if not config.exists():
         return {name: bool(os.environ[name].strip()) if name in os.environ else False
-                for name in CREDENTIALS}
+                for name in names}
     if not config.is_file():
         raise ValueError("凭据路径不是普通文件。")
     if config.stat().st_size > 65536:
@@ -135,14 +138,14 @@ def _credential_status(config: Path) -> dict[str, bool]:
                 continue
             key, _, value = line.partition("=")
             key = key.strip()
-            if key in CREDENTIALS:
-                file_values[key] = bool(value.strip().strip('"').strip("'"))
+            if key in names:
+                file_values[key] = bool(value.strip().strip('"').strip("'").strip())
     except OSError as error:
         raise ValueError("无法读取凭据文件；请检查路径与权限。") from error
     return {
         name: bool(os.environ[name].strip()) if name in os.environ
         else file_values.get(name, False)
-        for name in CREDENTIALS
+        for name in names
     }
 
 
@@ -151,6 +154,21 @@ def selected_interpreter(home: Path) -> str:
     return (os.environ.get("TANYUAN_PYTHON")
             or read_pointer(home / "runtimes" / (dependency_id() + ".python"))
             or sys.executable)
+
+
+def selected_cache(home: Path) -> Path:
+    value = os.environ.get("TANYUAN_CACHE")
+    cache = Path(value).expanduser() if value else home / "cache"
+    if not cache.is_absolute() or ".." in cache.parts:
+        raise ValueError("请用绝对路径指定探源缓存目录。")
+    reject_symlink_components(cache)
+    if cache.exists() and not cache.is_dir():
+        raise ValueError("探源缓存位置不是目录。")
+    return cache
+
+
+def missing_config(home: Path, config: Path) -> bool:
+    return not config.is_file() and bool(os.environ.get("TANYUAN_ENV_FILE") or (home / "env-file").exists())
 
 
 def status() -> dict[str, object]:
@@ -163,17 +181,43 @@ def status() -> dict[str, object]:
     except (OSError, ValueError, subprocess.SubprocessError):
         python_state = "invalid"
     config = _selected_config(home)
+    settings = _credential_status(config)
+    missing = missing_config(home, config)
+    try:
+        selected_cache(home)
+        cache = "ok"
+    except (ValueError, OSError):
+        cache = "invalid"
+    manifest = json.loads((ROOT / "manifest.json").read_text(encoding="utf-8"))
     return {
+        "jianwei": manifest["version"],
+        "tanyuan": manifest["components"]["tanyuan"]["version"],
         "runtime_home": str(home),
         "runtime_exists": home.is_dir(),
         "python": python_state,
         "config_file": str(config),
         "config_exists": config.is_file(),
-        "credentials": _credential_status(config),
+        "config": "missing" if missing else "selected" if config.is_file() else "optional",
+        "cache": cache,
+        "overrides": {name: bool(os.environ.get(name)) for name in OVERRIDES},
+        "credentials": {name: settings[name] for name in CREDENTIALS},
+        "optional": {name: settings[name] for name in OPTIONAL_SETTINGS},
+        "environment_credentials": [name for name in CREDENTIALS if name in os.environ],
+        "offline_ready": python_state == "ready" and not missing and cache == "ok",
     }
 
 
-def prepare(python: str | None, env_file: str | None) -> None:
+def prepare(python: str | None, env_file: str | None) -> tuple[Path, Path]:
+    if env_file is not None:
+        candidate = Path(env_file).expanduser()
+        if not candidate.is_absolute() or ".." in candidate.parts:
+            raise ValueError("--env-file 必须是绝对路径。")
+        reject_symlink_components(candidate)
+        if not candidate.is_file():
+            raise ValueError("--env-file 必须指向已有的凭据文件。")
+        _credential_status(candidate)
+    if python is not None:
+        interpreter(python)
     home = state_home()
     managed_dir(home)
     runtimes = home / "runtimes"
@@ -199,22 +243,17 @@ def prepare(python: str | None, env_file: str | None) -> None:
                 target.mkdir(mode=0o700)
                 (target / ".jianwei-runtime").write_text(dependency_id() + "\n", encoding="utf-8")
             subprocess.run([sys.executable, "-I", "-m", "venv", str(target)], cwd=ROOT,
-                           check=True, shell=False)
+                           check=True, shell=False, capture_output=True, timeout=180)
             executable = target / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
-            subprocess.run([str(executable), "-I", "-m", "pip", "install", "--disable-pip-version-check",
+            subprocess.run([str(executable), "-I", "-m", "pip", "--isolated", "install", "--disable-pip-version-check",
                             "--index-url", "https://pypi.org/simple", "-r", str(REQUIREMENTS)],
-                           cwd=ROOT, check=True, shell=False)
+                           cwd=ROOT, check=True, shell=False, capture_output=True, timeout=600)
             verify_python(executable)
 
         config_pointer = home / "env-file"
         previous = read_pointer(config_pointer)
-        if env_file:
-            config = Path(env_file).expanduser()
-            if not config.is_absolute() or ".." in config.parts:
-                raise ValueError("--env-file 必须是绝对路径。")
-            reject_symlink_components(config)
-            if not config.is_file():
-                raise ValueError("--env-file 必须指向已有的凭据文件。")
+        if env_file is not None:
+            config = candidate
         elif previous:
             config = Path(previous)
             reject_symlink_components(config)
@@ -232,12 +271,7 @@ def prepare(python: str | None, env_file: str | None) -> None:
                 raise ValueError("默认凭据位置不是文件，未覆盖。")
         write_pointer(config_pointer, str(config))
         write_pointer(pointer, str(executable))
-        print("探源运行环境已就绪，位于 " + str(home))
-        print("凭据文件：" + str(config))
-        print("请在本地编辑所需凭据；不要在聊天中粘贴。重新运行初始化不会覆盖已有凭据。")
-        if config == home / "config.env":
-            print("提示：默认凭据文件随此插件副本保存，升级或卸载可能移除；"
-                  "需要长期保留时，请用 --env-file 选择你自己管理的私密文件。")
+        return home, config
     finally:
         lock.rmdir()
 
@@ -255,9 +289,12 @@ def environment(args: list[str]) -> None:
             parser.error("--env-file 仅用于 --python 或 --install")
         print(json.dumps(status(), ensure_ascii=False, indent=2))
         return
-    if options.python is not None:
-        interpreter(options.python)
-    prepare(options.python, options.env_file)
+    home, config = prepare(options.python, options.env_file)
+    print("探源运行环境已就绪，位于 " + str(home))
+    print("凭据文件：" + str(config))
+    print("请在本地编辑所需凭据。重新运行初始化不会覆盖已有凭据。")
+    if config == home / "config.env":
+        print("默认凭据文件随插件副本保存，升级或卸载可能移除。长期保留请用 --env-file 选择私密文件。")
 
 
 def launch() -> None:
@@ -273,14 +310,10 @@ def launch() -> None:
     env = dict(os.environ)
     env["TANYUAN_PYTHON"] = str(executable)
     env["PYTHONDONTWRITEBYTECODE"] = "1"
-    cache = Path(env["TANYUAN_CACHE"]).expanduser() if env.get("TANYUAN_CACHE") else home / "cache"
-    if not cache.is_absolute() or ".." in cache.parts:
-        raise ValueError("请用绝对路径指定探源缓存目录。")
-    reject_symlink_components(cache)
-    env["TANYUAN_CACHE"] = str(cache)
+    env["TANYUAN_CACHE"] = str(selected_cache(home))
     # Bind the config path even when absent to disable standalone workspace discovery.
     config = _selected_config(home)
-    if not config.is_file() and (env.get("TANYUAN_ENV_FILE") or (home / "env-file").exists()):
+    if missing_config(home, config):
         raise ValueError("所选凭据文件不存在，请明确指定有效的 TANYUAN_ENV_FILE。")
     env["TANYUAN_ENV_FILE"] = str(config)
     upstream = ROOT / "tools/tanyuan/bin/ty-upstream"

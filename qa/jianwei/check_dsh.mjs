@@ -15,6 +15,7 @@ assert.deepEqual(definitions.map(d => d.name), [
   'jianwei-valuation',
   'jianwei-timing',
   'jianwei-trade',
+  'jianwei-setup',
 ]);
 for (const definition of definitions) {
   const source = readFileSync(definition.path, 'utf8');

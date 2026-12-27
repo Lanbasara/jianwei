@@ -11,9 +11,13 @@
 - Add an offline portfolio calculator for cash, trade costs, exposure,
   attribution and paired price shocks. Confirmed fills affect current holdings.
   Hypothetical orders affect projections only.
-- Move the bundled Tanyuan 0.7.1 CLI to `tools/tanyuan/bin/ty`. Remove
-  `scripts/setup.py`. Run on a prepared interpreter without provisioning.
-  Use `ty env` for optional diagnostics and dependency preparation.
+- Keep a separate setup entry for offline checks after installation or upgrades.
+  Use `scripts/setup.py --install` to request installation explicitly.
+  Share interpreter and configuration selection with the Tanyuan 0.7.1 CLI
+  in `tools/tanyuan/bin/ty`.
+- Store confirmed account facts on request in dated Markdown under `holdings/`.
+  Partial updates keep prior observations with their original timestamps.
+  See [ADR 0006](docs/adr/0006-setup-and-holdings.md).
 - Disable implicit task directory credential lookup in the bundled launcher,
   including when only
   TANYUAN_PYTHON is set. Use absolute, symlink-free configuration and cache

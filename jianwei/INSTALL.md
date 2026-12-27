@@ -8,11 +8,37 @@
 - Codex 用 `.codex-plugin/plugin.json` 发现 `skills/`。发布后可在插件页添加同一市场，或用 `codex plugin marketplace add Lanbasara/jianwei-marketplace`、`codex plugin add jianwei@jianwei`。新对话里直接提问或按客户端选择器显示的名称调用。
 - DeepSeek Harness 用 `package.json` 和 `host/dsh.mjs` 注册 `jianwei-` 加技能名。发布后使用[市场索引](https://raw.githubusercontent.com/Lanbasara/jianwei-marketplace/main/dsh/index.json)，核对当前 profile、版本和启用状态。包没有安装钩子。无需从 npm 按裸包名安装。
 
-三端均只发现 [README 中的六项](README.md)。已有会话请按宿主提示重载或另开。若仍见旧名，检查实际加载的包版本和重复安装。无需手动修改用户旧资料。
+三端均提供[六项投资判断](README.md)和[设置 setup](skills/setup/SKILL.md)。已有会话请按宿主提示重载或另开。若仍见旧名，检查实际加载的包版本和重复安装。
+
+## 每次安装、升级或换副本之后
+
+在实际运行工具的宿主里说“检查见微设置”。也可用 Claude 的 `/jianwei:setup`、DSH 的 `jianwei-setup` 或 Codex 选择器。插件没有后台安装钩子。检查不用打开投资工区。
+
+用 `PLUGIN` 表示当前加载的插件根绝对路径。使用可信的 Python 3.10+。
+
+```sh
+python3 -I -B "$PLUGIN/scripts/setup.py" --status
+```
+
+检查会显示当前见微与探源版本、Python 和固定依赖、配置文件与缓存状态、运行环境覆盖项和四项凭据是否已填。省略参数同样只读。检查 `offline_ready` 以及各服务配置，离线可用不代表密钥有效、账户有权限或有余额。进程变量优先，空值也会盖住文件值。BILI_SOURCE_ORIGIN 与 BILI_SOURCE_STATE 只报告是否设置，不读取配对内容。
+
+升级后看到 `config: missing` 表示已选文件丢失，`optional` 表示未选择文件且默认文件不存在。插件副本内的配置可能随升级移除。跨副本保留时由宿主持续指定同一个私有 `JIANWEI_HOME`，或通过 `TANYUAN_ENV_FILE` 指定插件外的私密文件。只在需要时选用下列操作，完成后再次检查并运行下方探源版本与工具清单命令。
+
+```sh
+# 保存已有环境与外置配置的选择。已有合适的解释器时也可以只用 --env-file
+python3 -I -B "$PLUGIN/scripts/setup.py" --python "$PREPARED_PYTHON" --env-file "$PRIVATE_ENV"
+
+# 需要新建环境时显式选择，可能联网下载依赖
+python3 -I -B "$PLUGIN/scripts/setup.py" --install
+```
+
+上面两种操作和 `ty env` 共用配置，不覆盖现有密钥。不要在聊天中传入密钥值。遇到只读安装时选用私有可写目录。服务联网诊断须另行同意。
 
 ## 直接提问
 
-加载后即可用当前材料提问。没有投资工区初始化、常驻说明、案卷目录或迁移步骤。若曾在宿主里设置自动读取历史的指令、记忆或任务，插件升级不会修改它们。独立重判需要宿主关闭这些输入或使用可见范围受限的上下文。原资料继续由用户管理，只有点名复核时才需要对应的部分。
+加载后即可用当前材料提问。没有投资工区初始化、常驻说明、案卷目录或迁移步骤。若曾在宿主里设置自动读取历史的指令、记忆或任务，插件升级不会修改它们。独立重判需要宿主关闭这些输入或使用可见范围受限的上下文。
+
+说“更新我的持仓”即可按[快照约定](references/portfolio-snapshot.md)记账。首次写入才创建 `holdings/YYYY-MM-DD/portfolio.md`。只查持仓时不建文件。旧位置的快照只按明确指定的文件核对，升级不搜索或搬移旧账。不要在临时研究目录另起一份账。快照工具只用 Python 标准库，需要支持目录描述符和文件锁的 POSIX 文件系统。
 
 ## 旧调用需要改哪里
 
@@ -26,11 +52,12 @@
 | reflect | 问当初那项判断。整笔交易复盘用 trade |
 | explain、research-then-explain、advise-then-explain、reflect-then-explain | 直接追问具体理由或原判断 |
 | report、research-then-report | 不再提供成稿和 HTML 工作流。旧文件仍可按需读取 |
-| setup、tanyuan | 删除插件级 `scripts/setup.py`。原 `skills/tanyuan/bin/ty` 改用 `tools/tanyuan/bin/ty`。只有探源需要额外环境时才处理 |
+| setup | 继续用 `scripts/setup.py --status`。原来用无参数调用安装依赖的脚本改用显式 `--install` |
+| tanyuan | 原 `skills/tanyuan/bin/ty` 改用 `tools/tanyuan/bin/ty` |
 
 ## 只有取数需要探源
 
-用 `PLUGIN` 表示宿主加载的插件根绝对路径。组合复算只用 Python 3.10+ 标准库，见[匿名输入示例](references/rebalance.md)。探源用 Python 3.10+ 和 `tools/tanyuan/requirements.txt` 固定的依赖。已有匹配的环境时直接运行，无须登记或创建配置文件。
+组合复算只用 Python 3.10+ 标准库，见[匿名输入示例](references/rebalance.md)。探源用 Python 3.10+ 和 `tools/tanyuan/requirements.txt` 固定的依赖。已有匹配的环境时直接运行，无须登记或创建配置文件。
 
 ```sh
 TY="$PLUGIN/tools/tanyuan/bin/ty"

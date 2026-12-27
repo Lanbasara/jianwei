@@ -2,26 +2,30 @@
   "name": "jianwei",
   "version": "0.7.0",
   "files": {
-    ".claude-plugin/plugin.json": "077bec5d8a0e12b4dd10800b13af0bdffdb71947ef04c244ffcb718d00e9eadd",
-    ".codex-plugin/plugin.json": "8ed45b5f19de30ed7b8293ed1c690c15c3e0261c9b8741b23e6e7def1037a6b5",
+    ".claude-plugin/plugin.json": "43712c5aede5cdce610d042660c3fcd3678deef7e9f899d9a7224b1af3437adb",
+    ".codex-plugin/plugin.json": "174dcfbd350a74ce29933463552618f9ebefaeadfeb5aac7182dc20d9c93be3d",
     ".env.example": "5f09d6ab03b4645ad9eaff2a225e2302e8d0aa87a7c3c7a4dc28ede7b2cc7505",
-    "INSTALL.md": "ce0a8f72e2ca0255fd31d0d37dc5095c4884186517352e1f540245e5b0964078",
-    "README.md": "bc3c321717c01361dcac7a2a9aca44fe723e79f4115fa8734b25c723b1a6cffe",
+    "INSTALL.md": "ed1f172517c1e7f0f308c6abe6ebdeb483f363b38f7b9dcf1785d1ff5a38c98d",
+    "README.md": "b740496f70878ce2209cc520d3304fa2495291b28b7112a9003cb1a1c9507268",
     "cordis.patch.yml": "f2be4eb42c32ccf35bbe6346c20ece698e14aef966804f36e3a13c5a2e689147",
-    "host/catalog.json": "6a6f04914d4873fd0e78790d1d5a2fb4079acdf1ffa31d8bf2fb45cc788340b8",
+    "host/catalog.json": "0882af67e4692236c0ad7395621f3bb4d2580c456c4af2e65d1048c64d36bd60",
     "host/dsh.mjs": "83df1812230f47efad9347ff8ca9242a227d95d5647119532a0871b7cfc4fba7",
-    "package.json": "ec100d608b5f6d63f9bdd0d83aab64b2a9b376e21dae82b3bdb3c10985e93d99",
-    "plugin.json": "9bd708fca0d79ee27cb30ea4bda0f0302863a4eea69109960f2b96802c31d5ab",
+    "package.json": "7658e931651782a0ee35fa2450ee1a61eb56c8d1d7886e2dc834e75ef2ed860d",
+    "plugin.json": "6947fe49819c6f22863c50d3fbc7664e957574b1f25280ce2e56227564782fad",
     "references/methods.md": "02221b7f2af1ecb7a2692458f802655ec6f8f45a7b86f3c121f93ff7122e1b3d",
-    "references/rebalance.md": "f3a7b028baf1b601796932898c229dc61a4da6b42be3070450ce19ec30ef420b",
-    "references/sources.md": "c7cdb2f5d53ae47affc44791ff99bb64ec63d8abc1f11e7a5d9ea400f173d14f",
+    "references/portfolio-snapshot.md": "d8d9850e10b6894188a842c0407237545b6e166cb6f466365ddd2df14e72c970",
+    "references/rebalance.md": "f9d7958b8c663cef41ff6f349e2f6d65911084f414426c1d786e017527f3582c",
+    "references/sources.md": "af7e6c290b9dcb2fc6fbc9799a968d935ece03a9cc6edf9cba488305759bb77d",
+    "scripts/holdings.py": "f24300715abb6f7b7240794cfd975e6383b0cb3017599cbe42e47ccd7401e8d8",
     "scripts/rebalance.py": "fffeebfa5b92ae0f7254e2d050a321aa1f68da23cc9785493288460c8e05dafc",
-    "scripts/runtime.py": "3f1fff2b391bfeb4e52ee4c37b045ce539025cc6b965a8d776402085d0d78aea",
+    "scripts/runtime.py": "009aa65d999e97ded88f20a621b35e8bb56cfd010ec54690764889918056d3a0",
+    "scripts/setup.py": "94af394d7a72496421c45ea29ab828b38ae7327374fa506cea544eff8eeda207",
     "skills/expectations/SKILL.md": "f0109b1261045e126e65ef05590fa19ce0dfc9cba00a58b902f13421cd85361b",
     "skills/selection/SKILL.md": "9504a5214549ef2578eb4099a196382c8bc2d1ca6ba936c0593b5214237bf88a",
+    "skills/setup/SKILL.md": "f012bfc4dffeca7fd20a8c4cf78d6a7335c7fa06ba07bb912201498b38b295ae",
     "skills/tape/SKILL.md": "37c238e1cc95b666e2e269f77502b00c5ee3510c3732936619bae87b3ade78c6",
     "skills/timing/SKILL.md": "d3ad969644096b0b596b89645946f72efe85a80dfbf8d538a6dcb5e886d63e53",
-    "skills/trade/SKILL.md": "e7138da582297c0155e756d6dda2deae62e74d080d1296e690f792b11ef29436",
+    "skills/trade/SKILL.md": "57ddc82f3cd27b38b2e08ba30e8c6c133653cfe1e680045d740617a27cd0a172",
     "skills/valuation/SKILL.md": "956dea33f1eff14a2809cd3ff9f0fcd1a3745869c42ab27dae859d2bbfe7b24b",
     "tools/tanyuan/GUIDE.md": "8a9187dfe50117b6f250099d031b77329e7ca5a418d1e44c3bc5fbe6704c0942",
     "tools/tanyuan/bin/ty": "54a9a7c33f8b500bdf1df8a9bc9514ecaf22af804486155f86109b5b6b30a822",
@@ -157,7 +161,10 @@
       "sha256": "d3ad969644096b0b596b89645946f72efe85a80dfbf8d538a6dcb5e886d63e53"
     },
     "trade": {
-      "sha256": "e7138da582297c0155e756d6dda2deae62e74d080d1296e690f792b11ef29436"
+      "sha256": "57ddc82f3cd27b38b2e08ba30e8c6c133653cfe1e680045d740617a27cd0a172"
+    },
+    "setup": {
+      "sha256": "f012bfc4dffeca7fd20a8c4cf78d6a7335c7fa06ba07bb912201498b38b295ae"
     }
   },
   "entry_adaptation": "skills/tanyuan/ maps to tools/tanyuan/ with SKILL.md as GUIDE.md and bin/ty as bin/ty-upstream. bin/ty is the Jianwei launcher."

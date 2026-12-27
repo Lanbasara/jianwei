@@ -1,6 +1,6 @@
 # ADR 0004　用六项投资判断直接回答问题
 
-2026-12-26　采用
+2026-12-26　采用。取数环境诊断入口由 [ADR 0006](0006-setup-and-holdings.md) 修订。
 
 取代 [ADR 0001](0001-investment-explain.md) 与 [ADR 0002](0002-analysis-then-explain.md) 的入口设计，替代 [ADR 0003](0003-evidence-views-and-open-research.md) 的技能分工。保留探源的证据视图和覆盖语义。
 

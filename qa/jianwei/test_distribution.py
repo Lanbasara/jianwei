@@ -17,7 +17,7 @@ from build_jianwei import build, relative_file, target_path
 import build_jianwei
 
 
-SKILLS = ["expectations", "tape", "selection", "valuation", "timing", "trade"]
+SKILLS = ["expectations", "tape", "selection", "valuation", "timing", "trade", "setup"]
 
 
 class Distribution(unittest.TestCase):
@@ -76,7 +76,8 @@ class Distribution(unittest.TestCase):
         self.assertEqual(actual, declared)
         self.assertFalse(any(path.name == "SKILL.md" for path in (source / "adapters").rglob("*")))
         self.assertEqual(set(distribution["runtime_files"]), {
-            "runtime/runtime.py", "runtime/ty-launcher", "runtime/rebalance.py"
+            "runtime/runtime.py", "runtime/ty-launcher", "runtime/rebalance.py",
+            "runtime/setup.py", "runtime/holdings.py"
         })
 
     def test_dsh_files_are_derived_from_the_complete_payload(self):
@@ -106,13 +107,14 @@ class Distribution(unittest.TestCase):
         self.assertNotIn("unlisted.txt", package["files"])
         self.assertFalse((bundle / "unlisted.txt").exists())
 
-    def test_only_six_entries_and_all_local_reading_paths_resolve(self):
+    def test_six_investment_entries_setup_and_shared_snapshot_reference(self):
         for root in (ROOT / "jianwei", self.bundle):
             entries = {root / "skills" / name / "SKILL.md" for name in SKILLS}
             self.assertEqual(set(root.rglob("SKILL.md")), entries)
-            for retired in ("WORKSPACE.md", "references/portfolio-snapshot.md",
-                            "runtime/setup.py", "scripts/setup.py", "skills/setup/SKILL.md"):
+            for retired in ("WORKSPACE.md", "skills/portfolio", "skills/report"):
                 self.assertFalse((root / retired).exists(), retired)
+            self.assertTrue((root / "references/portfolio-snapshot.md").is_file())
+            self.assertIn("更新我的持仓", (root / "skills/trade/SKILL.md").read_text(encoding="utf-8").splitlines()[2])
             docs = {*entries, *root.glob("references/*.md"), root / "README.md",
                     root / "INSTALL.md"}
             for path in docs:
@@ -173,7 +175,8 @@ class Distribution(unittest.TestCase):
             self.assertFalse(forbidden.intersection(path.relative_to(self.bundle).parts), path)
             if path.is_file():
                 self.assertNotIn(str(ROOT).encode(), path.read_bytes(), path)
-        for item in ("scripts/runtime.py", "scripts/rebalance.py", "tools/tanyuan/GUIDE.md",
+        for item in ("scripts/runtime.py", "scripts/rebalance.py", "scripts/holdings.py",
+                     "scripts/setup.py", "tools/tanyuan/GUIDE.md",
                      "tools/tanyuan/bin/ty", "tools/tanyuan/bin/ty-upstream"):
             self.assertTrue((self.bundle / item).is_file(), item)
 
@@ -222,6 +225,68 @@ class Distribution(unittest.TestCase):
             self.assertNotEqual(self.run_cli(args).returncode, 0)
         invalid = dict(self.env, TANYUAN_PYTHON=str(self.work / "missing"))
         self.assertNotEqual(self.run_cli(["--version"], env=invalid).returncode, 0)
+        self.assertFalse(self.home.exists())
+
+    def invoke_setup(self, *options, env=None, root=None):
+        return subprocess.run([sys.executable, "-I", "-B", str((root or self.bundle) / "scripts/setup.py"),
+                               *options], env=env or {"PATH": os.defpath, "HOME": str(self.work),
+                                                      "JIANWEI_HOME": str(self.home)},
+                              cwd=self.work, text=True, capture_output=True,
+                              check=True, shell=False, timeout=30)
+
+    def test_upgrade_checks_effective_configuration_without_exposing_values(self):
+        config = self.work / "external.env"
+        config.write_text("TUSHARE_TOKEN=private-marker\nTAVILY_API_KEY=private-marker\n"
+                          "SEC_CONTACT='  '\nBILI_SOURCE_STATE=private-marker\n", encoding="utf-8")
+        before = config.read_bytes()
+        (self.work / ".env").write_text("SEC_CONTACT=private-marker\n", encoding="utf-8")
+        (self.work / "WORKSPACE.md").write_text("private-marker", encoding="utf-8")
+        self.assertFalse(any(json.loads(self.invoke_setup().stdout)["credentials"].values()))
+        self.assertFalse(self.home.exists())
+        for _ in range(2):
+            setup = self.invoke_setup("--python", sys.executable, "--env-file", str(config))
+            self.assertTrue(json.loads(setup.stdout)["offline_ready"])
+            self.assertNotIn("private-marker", setup.stdout + setup.stderr)
+        upgraded = self.work / "new version"
+        shutil.copytree(self.bundle, upgraded)
+        env = {"PATH": os.defpath, "HOME": str(self.work), "JIANWEI_HOME": str(self.home),
+               "TAVILY_API_KEY": "", "DEEPSEEK_API_KEY": "private-marker"}
+        result = self.invoke_setup("--status", env=env, root=upgraded)
+        self.assertNotIn("private-marker", result.stdout + result.stderr)
+        self.assertNotIn(str(self.work), result.stdout)
+        report = json.loads(result.stdout)
+        self.assertEqual(report["credentials"], {"TUSHARE_TOKEN": True, "TAVILY_API_KEY": False,
+                                                  "DEEPSEEK_API_KEY": True, "SEC_CONTACT": False})
+        self.assertTrue(report["optional"]["BILI_SOURCE_STATE"])
+        self.assertTrue(report["overrides"]["JIANWEI_HOME"])
+        self.assertIn("TAVILY_API_KEY", report["environment_credentials"])
+        self.assertEqual(report["jianwei"], (ROOT / "jianwei/VERSION").read_text().strip())
+        self.assertEqual(report["credentials"], json.loads(
+            self.run_cli(["capabilities", "--offline"], env=env).stdout)["data"]["credentials"])
+        self.assertEqual(before, config.read_bytes())
+        self.assertFalse((self.work / "holdings").exists())
+        self.assertFalse((upgraded / ".runtime").exists())
+        self.assertFalse(list(self.home.rglob("*.md")))
+
+    def test_setup_missing_selection_invalid_overrides_and_error_redaction(self):
+        env = {"PATH": os.defpath, "HOME": str(self.work), "JIANWEI_HOME": str(self.home)}
+        for key, value, field, expected in (
+            ("TANYUAN_ENV_FILE", str(self.work / "private-marker"), "config", "missing"),
+            ("TANYUAN_CACHE", "private-marker", "cache", "invalid"),
+            ("TANYUAN_PYTHON", str(self.work / "private-marker"), "python", "invalid"),
+        ):
+            result = self.invoke_setup("--status", env={**env, key: value})
+            self.assertNotIn("private-marker", result.stdout + result.stderr)
+            report = json.loads(result.stdout)
+            self.assertTrue(report["overrides"][key])
+            self.assertEqual(report[field], expected)
+            self.assertFalse(report["offline_ready"])
+        for args in (["--env-file", "relative/private-marker"], ["--status", "--install"],
+                     ["--status", "--env-file", "private-marker"], ["--key", "private-marker"],
+                     ["--python", ""], ["--inst"]):
+            with self.assertRaises(subprocess.CalledProcessError) as failure:
+                self.invoke_setup(*args)
+            self.assertNotIn("private-marker", failure.exception.stderr)
         self.assertFalse(self.home.exists())
 
     def test_default_runtime_is_scoped_to_installed_skill_bundle(self):
