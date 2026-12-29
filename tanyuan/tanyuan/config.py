@@ -47,13 +47,18 @@ def _parse_dotenv(path: Path) -> dict[str, str]:
     return out
 
 
+def default_workspace() -> Path | None:
+    """An explicit config selection disables workspace-based credential discovery."""
+    return None if os.environ.get("TANYUAN_ENV_FILE") else workspace_root()
+
+
 def _bootstrap() -> None:
     global _DOTENV_LOADED, _DOTENV_VALUES
     if _DOTENV_LOADED:
         return
     _DOTENV_LOADED = True
-    selected = os.environ.get("TANYUAN_ENV_FILE")
-    path = Path(selected).expanduser() if selected else workspace_root() / ".env"
+    workspace = default_workspace()
+    path = workspace / ".env" if workspace else Path(os.environ["TANYUAN_ENV_FILE"]).expanduser()
     _DOTENV_VALUES = _parse_dotenv(path)
 
 
@@ -69,7 +74,7 @@ def require_secret(name: str, *, what: str, how: str) -> str:
         from .errors import auth_failed
         raise auth_failed(
             f"缺少 {name}({what})",
-            hint=f"{how};或在当前 tanyuan 安装工作区的 .env 写入 {name}=...",
+            hint=f"{how}。用 ty help config 检查本次配置来源，不在对话中粘贴密钥。",
         )
     return val
 

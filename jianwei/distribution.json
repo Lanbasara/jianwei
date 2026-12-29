@@ -1,49 +1,42 @@
 {
   "identity": {
     "name": "jianwei",
-    "description": "见微：探源数据、机会发现、专业投资研究、组合分析、投资建议、复盘、投资讲解与 HTML 成稿 skills，使用宿主原生多 agent。",
+    "description": "见微用看消息、看盘、选股、定价、选时和交易六项能力，预判下一段机会，给出资金取舍，随事实和成交修订建议。可单独更新持仓、检查环境，内含探源和本地组合计算。",
     "author": {
       "name": "Lanbasara"
     },
     "repository": "https://github.com/Lanbasara/jianwei"
   },
   "skills": [
-    "setup",
-    "tanyuan",
-    "discover",
-    "research",
-    "portfolio",
-    "advise",
-    "reflect",
-    "explain",
-    "report",
-    "research-then-report",
-    "research-then-explain",
-    "advise-then-explain",
-    "reflect-then-explain"
+    "expectations",
+    "tape",
+    "selection",
+    "valuation",
+    "timing",
+    "trade",
+    "setup"
   ],
   "common_files": {
     "README.md": "README.md",
     "INSTALL.md": "INSTALL.md",
-    "WORKSPACE.md": "WORKSPACE.md",
+    "references/methods.md": "references/methods.md",
+    "references/sources.md": "references/sources.md",
+    "references/rebalance.md": "references/rebalance.md",
     "references/portfolio-snapshot.md": "references/portfolio-snapshot.md",
     "skills/setup/SKILL.md": "skills/setup/SKILL.md",
-    "skills/discover/SKILL.md": "skills/discover/SKILL.md",
-    "skills/research/SKILL.md": "skills/research/SKILL.md",
-    "skills/portfolio/SKILL.md": "skills/portfolio/SKILL.md",
-    "skills/advise/SKILL.md": "skills/advise/SKILL.md",
-    "skills/reflect/SKILL.md": "skills/reflect/SKILL.md",
-    "skills/explain/SKILL.md": "skills/explain/SKILL.md",
-    "skills/report/SKILL.md": "skills/report/SKILL.md",
-    "skills/research-then-report/SKILL.md": "skills/research-then-report/SKILL.md",
-    "skills/research-then-explain/SKILL.md": "skills/research-then-explain/SKILL.md",
-    "skills/advise-then-explain/SKILL.md": "skills/advise-then-explain/SKILL.md",
-    "skills/reflect-then-explain/SKILL.md": "skills/reflect-then-explain/SKILL.md"
+    "skills/expectations/SKILL.md": "skills/expectations/SKILL.md",
+    "skills/tape/SKILL.md": "skills/tape/SKILL.md",
+    "skills/selection/SKILL.md": "skills/selection/SKILL.md",
+    "skills/valuation/SKILL.md": "skills/valuation/SKILL.md",
+    "skills/timing/SKILL.md": "skills/timing/SKILL.md",
+    "skills/trade/SKILL.md": "skills/trade/SKILL.md"
   },
   "runtime_files": {
     "runtime/runtime.py": "scripts/runtime.py",
     "runtime/setup.py": "scripts/setup.py",
-    "runtime/ty-launcher": "skills/tanyuan/bin/ty"
+    "runtime/holdings.py": "scripts/holdings.py",
+    "runtime/ty-launcher": "tools/tanyuan/bin/ty",
+    "runtime/rebalance.py": "scripts/rebalance.py"
   },
   "adapters": {
     "claude": {

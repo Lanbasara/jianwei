@@ -1,5 +1,28 @@
 # Changelog
 
+## 1.0.0 - 2026-12-29
+
+- Breaking change. Replace the previous investment, writing and workflow entries with six
+  skills for expectations, tape, selection, valuation, timing and trade.
+  See [explicit call migration](jianwei/INSTALL.md). Existing records remain readable.
+- Retire the research workspace, automatic dossier lookup and report writing.
+  Reassess from primary evidence. Revisit a previous forecast or commitment
+  only for the specific task it serves. See [ADR 0005](docs/adr/0005-result-lifecycle.md).
+- Add an offline portfolio calculator for cash, trade costs, exposure,
+  attribution and paired price shocks. Confirmed fills affect current holdings.
+  Hypothetical orders affect projections only.
+- Keep a separate setup entry for offline checks after installation or upgrades.
+  Use `scripts/setup.py --install` to request installation explicitly.
+  Share interpreter and configuration selection with the Tanyuan 0.7.1 CLI
+  in `tools/tanyuan/bin/ty`.
+- Store confirmed account facts on request in dated Markdown under `holdings/`.
+  Partial updates keep prior observations with their original timestamps.
+  See [ADR 0006](docs/adr/0006-setup-and-holdings.md).
+- Disable implicit task directory credential lookup in the bundled launcher,
+  including when only
+  TANYUAN_PYTHON is set. Use absolute, symlink-free configuration and cache
+  overrides. Keep standalone Tanyuan's chosen-workspace configuration.
+
 ## 0.6.1 - 2026-11-15
 
 - Clarify that the workspace is a historical archive: completed cases preserve

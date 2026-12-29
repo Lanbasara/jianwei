@@ -29,7 +29,7 @@ def call(api_name: str, params: dict | None = None, fields: str = "") -> list[di
     """Call a Tushare API and return rows as list[dict]."""
     token = config.require_secret(
         "TUSHARE_TOKEN", what="Tushare Pro token",
-        how="export TUSHARE_TOKEN=... 或写进 ~/.config/tanyuan/.env",
+        how="在本地配置 TUSHARE_TOKEN",
     )
     _throttle()
     payload = {"api_name": api_name, "token": token, "params": params or {}, "fields": fields}

@@ -1,7 +1,7 @@
 # ADR 0003：证据阅读视图与独立机会发现
 
 - 日期：2026-11-13
-- 状态：接受
+- 证据视图沿用，技能职责已由 [ADR 0004](0004-investment-decisions.md) 取代
 
 ## 背景
 
@@ -13,7 +13,7 @@
 
 探源 skill 负责引导 agent 比较实际材料与当前问题。专用来源不足时，可使用已配置且可用的 DeepSeek / Tavily 搜索补查公开证据；开放式发现也可以从搜索开始。提供方由 agent 根据缺口选择，不在 CLI 内隐式串联收费请求。合理补查仍不足时，允许作出有范围的无法获取判断并交付已能成立的部分。搜索未命中与搜索未能执行保留不同含义。
 
-见微新增独立的 [discover](../../jianwei/skills/discover/SKILL.md)，承担尚未确定具体研究对象时的机会发现与筛选，交付经过初步核验的候选方向、关注及优先理由、待研究问题和覆盖局限。[research](../../jianwei/skills/research/SKILL.md) 保持原有的调查、分析与独立复核职责，围绕明确研究问题形成判断；一个问题可以涉及多个标的、行业或机制，不按对象数量划界。
+见微新增独立的 [discover](https://github.com/Lanbasara/jianwei/blob/8e377c2502ed9c5a8ab3f8bb428187ed79297837/jianwei/skills/discover/SKILL.md)，承担尚未确定具体研究对象时的机会发现与筛选，交付经过初步核验的候选方向、关注及优先理由、待研究问题和覆盖局限。[research](https://github.com/Lanbasara/jianwei/blob/8e377c2502ed9c5a8ab3f8bb428187ed79297837/jianwei/skills/research/SKILL.md) 保持原有的调查、分析与独立复核职责，围绕明确研究问题形成判断；一个问题可以涉及多个标的、行业或机制，不按对象数量划界。
 
 discover 可以独立完成用户的发现委托，因此以专业责任和独立成果划分 skill。它负责足以支持筛选的分析，需要深入论证时按需使用 research，并接受研究对候选的否定。研究可以直接从用户的问题开始，不要求先经过 discover，也不将发现、研究和建议固定串联。具体方法与完成标准由各自 skill 维护；取数和搜索说明复用探源，历史档案与建议的权威边界沿用 WORKSPACE 和 advise。
 

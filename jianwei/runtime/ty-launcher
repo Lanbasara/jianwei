@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Delivery wrapper; the original Tanyuan entry is retained as ty-upstream."""
+import subprocess
 import sys
 from pathlib import Path
 
@@ -11,5 +12,5 @@ from runtime import launch
 
 try:
     launch()
-except (OSError, ValueError) as error:
+except (OSError, ValueError, subprocess.SubprocessError) as error:
     raise SystemExit("ty: " + str(error)) from None

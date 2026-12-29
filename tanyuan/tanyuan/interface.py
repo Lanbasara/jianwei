@@ -162,15 +162,17 @@ def topic_help(topic):
                 'details': '校验失败时可包含 field、expected（来自 describe 的参数定义）、help_command；候选项仅供选择，不自动代选。'}
     if topic == 'config':
         from . import config
-        return {'workspace': str(config.workspace_root()),
-                'credentials': '进程环境变量优先；显式 TANYUAN_ENV_FILE 替代默认文件；否则读取安装工作区 .env。无用户全局或父目录兜底。',
-                'default_env_file': str(config.workspace_root() / '.env'),
+        workspace = config.default_workspace()
+        return {'workspace': str(workspace) if workspace else None,
+                'credentials': ('进程环境变量优先，其次为安装工作区的 .env。' if workspace else
+                                '进程环境变量优先，其次为 TANYUAN_ENV_FILE 指定的文件。不回退到任务目录。'),
+                'default_env_file': str(workspace / '.env') if workspace else None,
                 'keys': ['TUSHARE_TOKEN', 'DEEPSEEK_API_KEY', 'TAVILY_API_KEY', 'SEC_CONTACT', 'BILI_SOURCE_ORIGIN', 'BILI_SOURCE_STATE'],
                 'bili_source': '配置固定HTTPS origin（或精确127.0.0.1 HTTP）和绝对私有.json状态路径；bili.pair保存0600服务凭据，不手填token。详见 references/bili-source.md。',
                 'cache_dir': str(config.CACHE_DIR),
                 'cache_override': 'TANYUAN_CACHE 可显式指定缓存位置。',
-                'files': '报告按当前工作目录或你指定的位置保存。帮助不会读取或展示密钥。',
-                'python': '安装时默认建立工作区独立 venv；TANYUAN_PYTHON 可显式选择解释器。'}
+                'files': '取数无需建立研究目录或保存报告。帮助不会读取或展示密钥。',
+                'python': '使用启动器选定的解释器，TANYUAN_PYTHON 可显式指定。'}
     if topic == 'response':
         return {'transport': 'stdout 一个 JSON 对象；退出码 0 成功，非零失败。帮助/目录也是 JSON，但不附取数 provenance。',
                 'success': 'ok=true 时读 data；成功不代表结果完整，仍须检查 provenance.warnings、data.missing、data.coverage 和分页字段。',

@@ -25,6 +25,8 @@ def write_json(path: Path, data: object) -> None:
 def copy(source: Path, target: Path) -> None:
     if source.is_symlink() or not source.is_file():
         raise ValueError(f"交付源文件无效: {source.name}")
+    if target.exists() or target.is_symlink():
+        raise ValueError("交付映射不能覆盖已经装配的文件。")
     target.parent.mkdir(parents=True, exist_ok=True)
     shutil.copyfile(source, target)
 
@@ -33,7 +35,8 @@ def relative_file(root: Path, value: object) -> Path:
     if not isinstance(value, str) or not value or len(value) > 256:
         raise ValueError("交付文件路径必须是短的非空字符串。")
     relative = PurePosixPath(value)
-    if relative.is_absolute() or ".." in relative.parts or "." in relative.parts:
+    if (relative.is_absolute() or ".." in relative.parts or not relative.parts
+            or relative.as_posix() != value or "\\" in value):
         raise ValueError(f"交付文件路径必须位于声明根目录内: {value}")
     candidate = root.joinpath(*relative.parts)
     resolved_root = root.resolve()
@@ -52,7 +55,8 @@ def target_path(root: Path, value: object) -> Path:
     if not isinstance(value, str) or not value or len(value) > 256:
         raise ValueError("输出路径必须是短的非空字符串。")
     relative = PurePosixPath(value)
-    if relative.is_absolute() or ".." in relative.parts or "." in relative.parts:
+    if (relative.is_absolute() or ".." in relative.parts or not relative.parts
+            or relative.as_posix() != value or "\\" in value):
         raise ValueError(f"输出路径必须位于发布包内: {value}")
     return root.joinpath(*relative.parts)
 
@@ -92,10 +96,10 @@ def load_distribution() -> dict:
         raise ValueError("skills 必须是唯一且有序的合法名称。")
     common_files = string_map(data["common_files"], "common_files")
     runtime_files = string_map(data["runtime_files"], "runtime_files")
-    if any(target.startswith("skills/tanyuan/") for target in common_files.values()):
+    if any(target.casefold().startswith("tools/") for target in common_files.values()):
         raise ValueError("common_files 不能覆盖 Tanyuan 组件。")
     if (not all(source.startswith("runtime/") for source in runtime_files)
-            or not all(target.startswith("scripts/") or target == "skills/tanyuan/bin/ty"
+            or not all(target.startswith("scripts/") or target == "tools/tanyuan/bin/ty"
                        for target in runtime_files.values())):
         raise ValueError("runtime_files 必须从 runtime/ 映射到共享运行入口。")
     adapters = data["adapters"]
@@ -120,7 +124,7 @@ def load_distribution() -> dict:
     if len(declared_targets) != len(set(declared_targets)):
         raise ValueError("交付映射不能重复写入同一目标。")
     reserved = {"plugin.json", "host/catalog.json", "manifest.json", ".env.example",
-                "skills/tanyuan/bin/ty-upstream"}
+                "tools/tanyuan/bin/ty-upstream"}
     if reserved.intersection(declared_targets):
         raise ValueError("交付映射不能覆盖构建器生成或上游保留文件。")
     return data
@@ -164,8 +168,10 @@ def build(out: Path) -> dict:
         upstream = temp / "tanyuan"
         component = build_tanyuan(upstream)
         stage = temp / "jianwei"
-        shutil.copytree(upstream / "skills", stage / "skills")
-        binary = stage / "skills/tanyuan/bin/ty"
+        tool = stage / "tools/tanyuan"
+        shutil.copytree(upstream / "skills/tanyuan", tool)
+        (tool / "SKILL.md").rename(tool / "GUIDE.md")
+        binary = tool / "bin/ty"
         binary.rename(binary.with_name("ty-upstream"))
         copy_declared(stage, distribution["common_files"])
         copy_declared(stage, distribution["runtime_files"])
@@ -173,14 +179,16 @@ def build(out: Path) -> dict:
             copy_declared(stage, adapter["files"])
         copy(upstream / ".env.example", stage / ".env.example")
         binary.chmod(0o755)
-        (stage / "skills/tanyuan/bin/ty-upstream").chmod(0o755)
-        (stage / "scripts/setup.py").chmod(0o755)
+        (tool / "bin/ty-upstream").chmod(0o755)
 
         identity = {"name": distribution["identity"]["name"], "version": version,
                     "description": distribution["identity"]["description"],
                     "author": distribution["identity"]["author"],
                     "repository": distribution["identity"]["repository"]}
         write_json(stage / "plugin.json", {"$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json", **identity})
+        entries = {stage / "skills" / name / "SKILL.md" for name in distribution["skills"]}
+        if set(stage.rglob("SKILL.md")) != entries:
+            raise ValueError("包内 Skill 入口必须与发现清单完全一致。")
         catalog = []
         for name in distribution["skills"]:
             text = (stage / "skills" / name / "SKILL.md").read_text(encoding="utf-8")
@@ -210,8 +218,9 @@ def build(out: Path) -> dict:
             "components": {"tanyuan": {"version": component["version"],
                                        "source_files": {k: v for k, v in upstream_files.items() if k.startswith("skills/")}},
                            **{name: {"sha256": hashes[f"skills/{name}/SKILL.md"]}
-                              for name in distribution["skills"] if name != "tanyuan"}},
-            "entry_adaptation": "skills/tanyuan/bin/ty is the Jianwei launcher; ty-upstream preserves the original entry."
+                              for name in distribution["skills"]}},
+            "entry_adaptation": ("skills/tanyuan/ maps to tools/tanyuan/ with SKILL.md as GUIDE.md "
+                                 "and bin/ty as bin/ty-upstream. bin/ty is the Jianwei launcher.")
         })
         stage.rename(out)
     return {"bundle": str(out), "version": version, "tanyuan": component["version"]}

@@ -56,7 +56,7 @@ ERROR_GUIDANCE = {
     Code.SOURCE_UNAVAILABLE: "退避后有限重试，仍失败则寻找有覆盖能力的其他来源，并披露缺失。",
     Code.SOURCE_SCHEMA_CHANGED: "停止使用本次结果，报告源结构变化；换源时重新确认日期和口径。",
     Code.RATE_LIMITED: "有 retry_after_s 时等待指定时间，否则退避并降低频率；不要立即连续重试。",
-    Code.AUTH_FAILED: "检查工作区凭据和数据源权限；修复配置前不重试，勿在聊天中提供密钥。",
+    Code.AUTH_FAILED: "用 ty help config 核对本次配置来源和数据源权限。修复前不重试，勿在聊天中提供密钥。",
     Code.QUOTA_EXCEEDED: "请用户检查余额或额度；额度恢复前不重试。",
     Code.BLOCKED: "换用合法可访问的来源，不绕过访问控制。",
     Code.INTERNAL: "停止原样重试；向维护者提供版本、脱敏后的调用方式和错误码。",

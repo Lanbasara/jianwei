@@ -24,7 +24,9 @@ RUNNER_CAPABILITIES = {
         "network": False, "runtime": "python", "files": ("qa/meta/test_policy.py",),
     },
     "jianwei-unit": {
-        "network": False, "runtime": "python", "files": ("qa/jianwei/test_distribution.py",),
+        "network": False, "runtime": "python",
+        "files": ("qa/jianwei/test_distribution.py", "qa/jianwei/test_rebalance.py",
+                  "qa/jianwei/test_holdings.py"),
     },
     "tanyuan-offline": {
         "network": False,

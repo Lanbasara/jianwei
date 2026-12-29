@@ -8,22 +8,49 @@ adapt discovery and registration.
 
 ### Product capabilities
 
-`skills/` contains skills owned by Jianwei. Tanyuan remains independently
-maintained in the workspace sibling `tanyuan/` tree and is assembled as
-`skills/tanyuan/` by `scripts/build_jianwei.py`. The assembled skill frontmatter
-is the source for generated host catalogs.
+`skills/` contains the six investment skills defined by
+[ADR 0004](../docs/adr/0004-investment-decisions.md) and one setup skill.
+Their frontmatter supplies
+the host catalog. The builder checks all discoverable SKILL.md paths against
+the declared inventory. Each entry states the default reading and writing
+boundaries in its body. [ADR 0005](../docs/adr/0005-result-lifecycle.md)
+defines how results are used. An answer stays in its conversation. There
+is no research workspace, dossier, index, or implicit retrieval stage.
+Revisiting a particular forecast or instruction requires a specific purpose.
+The host owns conversation retention and access control. It must restrict
+files, memory, search and previous messages to enforce independent inquiry.
 
-Capability decisions:
+[ADR 0006](../docs/adr/0006-setup-and-holdings.md) separates installation
+from user-requested account maintenance. A pure update reaches the shared
+snapshot instructions directly through the trade entry and stops there.
+Only the account step of a portfolio decision uses the authorized balance.
 
-- [Independent investment explanation](../docs/adr/0001-investment-explain.md).
-- [Opt-in analysis and explanation workflows](../docs/adr/0002-analysis-then-explain.md).
-- [Evidence reading views and independent opportunity discovery](../docs/adr/0003-evidence-views-and-open-research.md).
+The independent Tanyuan component is built from the sibling `tanyuan/` tree.
+The assembler maps its skill resources to `tools/tanyuan/`, renaming its
+SKILL.md to GUIDE.md and bin/ty to bin/ty-upstream. The component manifest
+retains upstream paths and hashes. Distribution checks verify the mapped bytes.
 
 ### Shared runtime
 
-`runtime/` contains setup and launch behavior used identically by every host.
-The builder maps these source files to their stable release paths under
-`scripts/` and `skills/tanyuan/bin/`.
+`runtime/` provides the Tanyuan launcher and a standard-library portfolio
+calculator. The calculator reads bounded JSON from stdin, writes results to
+stdout and has no credentials, storage or network dependencies. It computes
+holdings, gaps and period attribution from the opening snapshot and declared
+fills before applying hypothetical orders. Receipt identifiers only detect
+duplicates within a batch. The caller verifies the source and as-of time.
+The calculator cannot authenticate or place trades.
+
+The snapshot helper uses directory descriptors under the current authorized
+root, a directory lock, a base revision and atomic publication. It finds only
+`holdings/YYYY-MM-DD/portfolio.md` and merges confirmed absolute observations
+by account, item and field. It cannot interpret images or identify executions.
+No database, shadow copy or automatic research retrieval is involved.
+
+Tanyuan uses a prepared interpreter directly. Bare `ty env` and `setup.py`
+diagnose readiness offline. Both use the same runtime for explicit interpreter,
+configuration and install requests. The launcher binds cache and credential paths even without saved
+configuration, disabling the standalone tool's workspace lookup. The data
+cache is never an investment journal.
 
 ### Host adapters
 
@@ -57,10 +84,11 @@ plugin.json
 package.json
 cordis.patch.yml
 host/{dsh.mjs,catalog.json}
-scripts/{setup.py,runtime.py}
-skills/{setup,tanyuan,discover,research,portfolio,advise,reflect,explain,report}
-skills/{research-then-report,research-then-explain,advise-then-explain,reflect-then-explain}
-references/portfolio-snapshot.md
+scripts/{runtime.py,setup.py,holdings.py,rebalance.py}
+skills/{expectations,tape,selection,valuation,timing,trade,setup}/SKILL.md
+references/{methods,sources,rebalance,portfolio-snapshot}.md
+tools/tanyuan/{GUIDE.md,bin/ty,bin/ty-upstream,requirements.txt,...}
+README.md INSTALL.md
 ```
 
 The repository-root `plugin/` directory contains the reviewed, tracked release

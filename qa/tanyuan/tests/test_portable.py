@@ -217,6 +217,9 @@ class PortableTests(unittest.TestCase):
         (global_config / ".env").write_text("TY_GLOBAL=wrong\n", encoding="utf-8")
         self.env["HOME"] = str(self.root / "fake home")
         self.env.pop("TANYUAN_CACHE", None)
+        help_data = json.loads(self.run_cli([str(self.bin / "ty"), "help", "config"], other))["data"]
+        self.assertEqual(help_data["workspace"], str(self.workspace))
+        self.assertEqual(help_data["default_env_file"], str(self.workspace / ".env"))
         code = "import sys,json; sys.path.insert(0,sys.argv[1]); from tanyuan import config; print(json.dumps([str(config.workspace_root()),str(config.CACHE_DIR),config.secret('TY_WORKSPACE_TEST'),config.secret('TY_OTHER'),config.secret('TY_GLOBAL')]))"
         result = json.loads(self.run_cli([sys.executable, "-c", code,
                             str(self.prefix / "skills/tanyuan")], other))

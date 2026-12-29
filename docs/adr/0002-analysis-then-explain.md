@@ -1,7 +1,7 @@
 # ADR 0002：按需组合分析与讲解
 
 - 日期：2026-11-12
-- 状态：接受
+- 原入口已由 [ADR 0004](0004-investment-decisions.md) 取代
 
 ## 背景
 
@@ -9,7 +9,7 @@
 
 ## 决定
 
-沿用 [research-then-report](../../jianwei/skills/research-then-report/SKILL.md) 的轻量组合方式，提供 [research-then-explain](../../jianwei/skills/research-then-explain/SKILL.md)、[advise-then-explain](../../jianwei/skills/advise-then-explain/SKILL.md) 和 [reflect-then-explain](../../jianwei/skills/reflect-then-explain/SKILL.md)。先按原能力的完成条件结束分析，再读取并执行 explain，默认由当前 agent 在同一上下文中完成讲解。需要独立阅读视角或较大表达工作量时，可以按需委派，交接完整分析、必要依据与用户语境，子智能体的能力与工具随讲解任务选择。主 agent 核对受委派的讲解保留原分析的判断、依据与条件后交付，不另建状态协议或要求用户再次发起请求。
+沿用 [research-then-report](https://github.com/Lanbasara/jianwei/blob/8e377c2502ed9c5a8ab3f8bb428187ed79297837/jianwei/skills/research-then-report/SKILL.md) 的轻量组合方式，提供 [research-then-explain](https://github.com/Lanbasara/jianwei/blob/8e377c2502ed9c5a8ab3f8bb428187ed79297837/jianwei/skills/research-then-explain/SKILL.md)、[advise-then-explain](https://github.com/Lanbasara/jianwei/blob/8e377c2502ed9c5a8ab3f8bb428187ed79297837/jianwei/skills/advise-then-explain/SKILL.md) 和 [reflect-then-explain](https://github.com/Lanbasara/jianwei/blob/8e377c2502ed9c5a8ab3f8bb428187ed79297837/jianwei/skills/reflect-then-explain/SKILL.md)。先按原能力的完成条件结束分析，再读取并执行 explain，默认由当前 agent 在同一上下文中完成讲解。需要独立阅读视角或较大表达工作量时，可以按需委派，交接完整分析、必要依据与用户语境，子智能体的能力与工具随讲解任务选择。主 agent 核对受委派的讲解保留原分析的判断、依据与条件后交付，不另建状态协议或要求用户再次发起请求。
 
 这些是按需选择的组合入口，不修改 research、advise、reflect、explain 或现有研究成稿组合的职责与正文。已有分析只需讲解时，直接使用 explain，不重复分析；格式、图形选择与忠实性由 explain 维护，不复制进三个组合。
 

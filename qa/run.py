@@ -155,8 +155,8 @@ def run_policy_meta(env: dict[str, str]) -> None:
 def run_jianwei_unit(env: dict[str, str]) -> None:
     child = dict(env)
     child["JIANWEI_TEST_PYTHON"] = sys.executable
-    run_command([sys.executable, "-m", "unittest", "discover",
-                 *discover_args("jianwei-unit")], child)
+    run_command([sys.executable, "-m", "unittest", "-v",
+                 *python_modules("jianwei-unit")], child)
 
 
 def run_tanyuan_offline(env: dict[str, str]) -> None:
@@ -287,7 +287,9 @@ def node_child_environment(env: dict[str, str]) -> dict[str, str]:
     child = dict(env)
     node = shutil.which("node", path=child.get("PATH", os.defpath))
     if node is not None:
-        node_path = Path(node)
+        # A host may expose the Volta shim via another bin directory. Resolve
+        # only the executable locator, preserving the isolated HOME and config.
+        node_path = Path(node).resolve()
         if node_path.parent.name == "bin" and node_path.parent.parent.name == ".volta":
             child["VOLTA_HOME"] = str(node_path.parent.parent)
     return child
