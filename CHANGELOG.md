@@ -1,8 +1,8 @@
 # Changelog
 
-## 0.7.0 - Unreleased
+## 1.0.0 - 2026-12-29
 
-- Replace the previous investment, writing and workflow entries with six
+- Breaking change. Replace the previous investment, writing and workflow entries with six
   skills for expectations, tape, selection, valuation, timing and trade.
   See [explicit call migration](jianwei/INSTALL.md). Existing records remain readable.
 - Retire the research workspace, automatic dossier lookup and report writing.
