@@ -44,4 +44,4 @@
 
 见微不迁移旧资料，不自动归档研究、追踪行情、定时执行或向券商下单。跨对话能接续到哪一步取决于这次获准使用的材料和宿主能力。
 
-[安装、迁移和检查](INSTALL.md) · [交易方法](references/methods.md) · [取证与复核](references/sources.md) · [核账与复算](references/rebalance.md)
+[安装、迁移和检查](INSTALL.md) · [投资原则](references/principles.md) · [交易方法](references/methods.md) · [取证与复核](references/sources.md) · [核账与复算](references/rebalance.md)

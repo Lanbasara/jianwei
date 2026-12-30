@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.1.0 - 2026-12-30
+
+- Share [investment principles](jianwei/references/principles.md) across the six
+  investment skills. Compare buying, holding, selling and waiting over the
+  same horizon, including what can still be done when new information arrives.
+- Reconsider overlooked alternatives and distinguish changes in expectations
+  from changes in price, comparison samples and the ability to trade.
+- Add an optional [investment workspace example](docs/examples/investment/AGENTS.md).
+  Installation leaves workspace instructions untouched. Existing commands,
+  holdings and the bundled Tanyuan 0.7.1 runtime remain compatible.
+
 ## 1.0.0 - 2026-12-29
 
 - Breaking change. Replace the previous investment, writing and workflow entries with six

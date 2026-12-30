@@ -1,32 +1,33 @@
 {
   "name": "jianwei",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "files": {
-    ".claude-plugin/plugin.json": "f8c28e9fd4b289e3b231f21e93b842f849ebbc2e618427be4a2bb5b4b5f510da",
-    ".codex-plugin/plugin.json": "7f8273d14511b390c68b1933538618bb023cdf0f9764914103fea49e2aaf2792",
+    ".claude-plugin/plugin.json": "555bc2c2d70e7196840d59ece3048a8cd44f686bd655b32af8f8b59186dc4f14",
+    ".codex-plugin/plugin.json": "392ec69eef912d8894d671cb4a8f60c656673628e4eb1647936c5bfa260205bb",
     ".env.example": "5f09d6ab03b4645ad9eaff2a225e2302e8d0aa87a7c3c7a4dc28ede7b2cc7505",
     "INSTALL.md": "ed1f172517c1e7f0f308c6abe6ebdeb483f363b38f7b9dcf1785d1ff5a38c98d",
-    "README.md": "b740496f70878ce2209cc520d3304fa2495291b28b7112a9003cb1a1c9507268",
+    "README.md": "b571559e0d2d1d088831cc9a500fc320ca06a864e37e1d190989f983daf73c23",
     "cordis.patch.yml": "f2be4eb42c32ccf35bbe6346c20ece698e14aef966804f36e3a13c5a2e689147",
-    "host/catalog.json": "0882af67e4692236c0ad7395621f3bb4d2580c456c4af2e65d1048c64d36bd60",
+    "host/catalog.json": "3661eaa478c03ae0c24085fe1d64a48965186dd9f82f1a416991bc55d44985ae",
     "host/dsh.mjs": "83df1812230f47efad9347ff8ca9242a227d95d5647119532a0871b7cfc4fba7",
-    "package.json": "ba0cc7996b3ddc2f409c1d2f4488d0c21b0c6b9d4d6624885c26c82a8a7c098d",
-    "plugin.json": "b3823e4b0d7becf98ffc77571a133eafc8c56d71148429ab050fb188d44ab30f",
-    "references/methods.md": "02221b7f2af1ecb7a2692458f802655ec6f8f45a7b86f3c121f93ff7122e1b3d",
+    "package.json": "853c62a12a11864ab69f1110c74a755598dc86afb2dcc3e4c8d4ca797eb9e8c0",
+    "plugin.json": "1582e0722a4e96ae4d1170b42588db9b86c250af0c59a91e3cebc8ae38dfda4f",
+    "references/methods.md": "1c87236711d09f44713fb4ff3fb0d2c70d9efb214fbc21a7d9a1a13d52f5f2fa",
     "references/portfolio-snapshot.md": "d8d9850e10b6894188a842c0407237545b6e166cb6f466365ddd2df14e72c970",
+    "references/principles.md": "eceb4e4851cc982cb23170a33e659f579fb25d9d7d72c63917e978b2645ae2ae",
     "references/rebalance.md": "f9d7958b8c663cef41ff6f349e2f6d65911084f414426c1d786e017527f3582c",
-    "references/sources.md": "af7e6c290b9dcb2fc6fbc9799a968d935ece03a9cc6edf9cba488305759bb77d",
+    "references/sources.md": "8a1558a02c640468d176fb5e5161b3b7ed3cc9842fc85bbe59e41336b2da4dd4",
     "scripts/holdings.py": "f24300715abb6f7b7240794cfd975e6383b0cb3017599cbe42e47ccd7401e8d8",
     "scripts/rebalance.py": "fffeebfa5b92ae0f7254e2d050a321aa1f68da23cc9785493288460c8e05dafc",
     "scripts/runtime.py": "009aa65d999e97ded88f20a621b35e8bb56cfd010ec54690764889918056d3a0",
     "scripts/setup.py": "94af394d7a72496421c45ea29ab828b38ae7327374fa506cea544eff8eeda207",
-    "skills/expectations/SKILL.md": "f0109b1261045e126e65ef05590fa19ce0dfc9cba00a58b902f13421cd85361b",
-    "skills/selection/SKILL.md": "9504a5214549ef2578eb4099a196382c8bc2d1ca6ba936c0593b5214237bf88a",
+    "skills/expectations/SKILL.md": "938a24939f642e635ccc9e80b1d4128197c1759ac8265f1715eab5cbb53b1ce5",
+    "skills/selection/SKILL.md": "0b05a838d324e2a5c6a8101eeb8b0943cb14851d268da67ab31421b62feaf566",
     "skills/setup/SKILL.md": "f012bfc4dffeca7fd20a8c4cf78d6a7335c7fa06ba07bb912201498b38b295ae",
-    "skills/tape/SKILL.md": "37c238e1cc95b666e2e269f77502b00c5ee3510c3732936619bae87b3ade78c6",
-    "skills/timing/SKILL.md": "d3ad969644096b0b596b89645946f72efe85a80dfbf8d538a6dcb5e886d63e53",
-    "skills/trade/SKILL.md": "57ddc82f3cd27b38b2e08ba30e8c6c133653cfe1e680045d740617a27cd0a172",
-    "skills/valuation/SKILL.md": "956dea33f1eff14a2809cd3ff9f0fcd1a3745869c42ab27dae859d2bbfe7b24b",
+    "skills/tape/SKILL.md": "08520b52a512e5d11005eaae3aa8609f5124cb7ac1ce3f37a8447ef727e5920c",
+    "skills/timing/SKILL.md": "d5528fc222f5c65dd4a56326de360026a8b5ddaa684026fb8fb9200631a4e5c6",
+    "skills/trade/SKILL.md": "f2d11910cb51306b1671ebf112a6f39c0d558d6725d3c56a595ff742062f8f01",
+    "skills/valuation/SKILL.md": "1c7198af942ddbc903972c6da058d3c7f9adcd68e01cdb021d6f7d9eb3186389",
     "tools/tanyuan/GUIDE.md": "8a9187dfe50117b6f250099d031b77329e7ca5a418d1e44c3bc5fbe6704c0942",
     "tools/tanyuan/bin/ty": "54a9a7c33f8b500bdf1df8a9bc9514ecaf22af804486155f86109b5b6b30a822",
     "tools/tanyuan/bin/ty-upstream": "d251020e678983090e229fcc9a9d731d6b06098992532022103c84ea2d4be214",
@@ -146,22 +147,22 @@
       }
     },
     "expectations": {
-      "sha256": "f0109b1261045e126e65ef05590fa19ce0dfc9cba00a58b902f13421cd85361b"
+      "sha256": "938a24939f642e635ccc9e80b1d4128197c1759ac8265f1715eab5cbb53b1ce5"
     },
     "tape": {
-      "sha256": "37c238e1cc95b666e2e269f77502b00c5ee3510c3732936619bae87b3ade78c6"
+      "sha256": "08520b52a512e5d11005eaae3aa8609f5124cb7ac1ce3f37a8447ef727e5920c"
     },
     "selection": {
-      "sha256": "9504a5214549ef2578eb4099a196382c8bc2d1ca6ba936c0593b5214237bf88a"
+      "sha256": "0b05a838d324e2a5c6a8101eeb8b0943cb14851d268da67ab31421b62feaf566"
     },
     "valuation": {
-      "sha256": "956dea33f1eff14a2809cd3ff9f0fcd1a3745869c42ab27dae859d2bbfe7b24b"
+      "sha256": "1c7198af942ddbc903972c6da058d3c7f9adcd68e01cdb021d6f7d9eb3186389"
     },
     "timing": {
-      "sha256": "d3ad969644096b0b596b89645946f72efe85a80dfbf8d538a6dcb5e886d63e53"
+      "sha256": "d5528fc222f5c65dd4a56326de360026a8b5ddaa684026fb8fb9200631a4e5c6"
     },
     "trade": {
-      "sha256": "57ddc82f3cd27b38b2e08ba30e8c6c133653cfe1e680045d740617a27cd0a172"
+      "sha256": "f2d11910cb51306b1671ebf112a6f39c0d558d6725d3c56a595ff742062f8f01"
     },
     "setup": {
       "sha256": "f012bfc4dffeca7fd20a8c4cf78d6a7335c7fa06ba07bb912201498b38b295ae"
