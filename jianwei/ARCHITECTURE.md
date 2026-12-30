@@ -25,6 +25,11 @@ from user-requested account maintenance. A pure update reaches the shared
 snapshot instructions directly through the trade entry and stops there.
 Only the account step of a portfolio decision uses the authorized balance.
 
+All six investment entries link to the shared [investment principles](references/principles.md)
+as described in [ADR 0007](../docs/adr/0007-investment-principles.md).
+Each skill applies them to its own decision. Setup and pure account updates
+require no investment analysis.
+
 The independent Tanyuan component is built from the sibling `tanyuan/` tree.
 The assembler maps its skill resources to `tools/tanyuan/`, renaming its
 SKILL.md to GUIDE.md and bin/ty to bin/ty-upstream. The component manifest
@@ -86,7 +91,7 @@ cordis.patch.yml
 host/{dsh.mjs,catalog.json}
 scripts/{runtime.py,setup.py,holdings.py,rebalance.py}
 skills/{expectations,tape,selection,valuation,timing,trade,setup}/SKILL.md
-references/{methods,sources,rebalance,portfolio-snapshot}.md
+references/{principles,methods,sources,rebalance,portfolio-snapshot}.md
 tools/tanyuan/{GUIDE.md,bin/ty,bin/ty-upstream,requirements.txt,...}
 README.md INSTALL.md
 ```

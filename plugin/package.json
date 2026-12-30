@@ -30,6 +30,7 @@
     "plugin.json",
     "references/methods.md",
     "references/portfolio-snapshot.md",
+    "references/principles.md",
     "references/rebalance.md",
     "references/sources.md",
     "scripts/holdings.py",

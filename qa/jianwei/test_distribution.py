@@ -107,7 +107,7 @@ class Distribution(unittest.TestCase):
         self.assertNotIn("unlisted.txt", package["files"])
         self.assertFalse((bundle / "unlisted.txt").exists())
 
-    def test_six_investment_entries_setup_and_shared_snapshot_reference(self):
+    def test_six_investment_entries_setup_and_shared_references(self):
         for root in (ROOT / "jianwei", self.bundle):
             entries = {root / "skills" / name / "SKILL.md" for name in SKILLS}
             self.assertEqual(set(root.rglob("SKILL.md")), entries)
@@ -118,11 +118,15 @@ class Distribution(unittest.TestCase):
             docs = {*entries, *root.glob("references/*.md"), root / "README.md",
                     root / "INSTALL.md"}
             for path in docs:
+                targets = set()
                 for link in re.findall(r"\]\(([^)]+)\)", path.read_text(encoding="utf-8")):
                     if link.startswith("https://"):
                         continue
                     target = (path.parent / link.split("#")[0]).resolve()
                     self.assertTrue(target.is_relative_to(root) and target.is_file(), (path, link))
+                    targets.add(target)
+                if path in entries and path.parent.name != "setup":
+                    self.assertIn(root / "references/principles.md", targets, path)
 
     def test_undeclared_discovery_and_component_overwrite_fail(self):
         source = self.work / "owned"
