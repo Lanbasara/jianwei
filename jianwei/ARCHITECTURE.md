@@ -48,7 +48,11 @@ The calculator cannot authenticate or place trades.
 The snapshot helper uses directory descriptors under the current authorized
 root, a directory lock, a base revision and atomic publication. It finds only
 `holdings/YYYY-MM-DD/portfolio.md` and merges confirmed absolute observations
-by account, item and field. It cannot interpret images or identify executions.
+by account, item and field. The read-only `read` command uses the same parser
+as updates. Its [versioned rows](references/portfolio-snapshot.md#只读查询)
+refer to lines in the exact bytes hashed for the revision. The host authorizes
+the working directory and keeps the result private. The helper cannot
+interpret images or identify executions.
 No database, shadow copy or automatic research retrieval is involved.
 
 Tanyuan uses a prepared interpreter directly. Bare `ty env` and `setup.py`

@@ -44,11 +44,13 @@ class Holdings(unittest.TestCase):
             self.assertEqual(failure.stdout, "")
             self.assertNotIn("private-marker", failure.stderr)
             self.assertNotIn("Traceback", failure.stderr)
-            return
+            self.assertNotIn("120.35", failure.stderr)
+            return failure.stderr
         self.assertFalse(reject)
         self.assertEqual(result.stderr, "")
         self.assertNotIn("private-marker", result.stdout)
-        self.assertNotIn("120.35", result.stdout)
+        if args[0] != "read":
+            self.assertNotIn("120.35", result.stdout)
         return json.loads(result.stdout)
 
     def save(self, day, base, *rows, reject=False):
@@ -56,6 +58,103 @@ class Holdings(unittest.TestCase):
 
     def contents(self, result):
         return (self.task / result["file"]).read_text(encoding="utf-8")
+
+    def test_read_returns_only_main_rows_located_in_the_version_read(self):
+        saved = self.invoke("update", data=self.batch)
+        fixed = self.save("2026-04-10", saved["base"],
+                          ["甲", "基金X-A", "数量", "37.00", "份", "10:08", "复核"])
+        before = self.contents(fixed)
+        self.assertIn("120.35", before)
+        result = self.invoke("read")
+        self.assertEqual(result["schema"], "jianwei.holdings.v1")
+        self.assertEqual((result["file"], result["base"]), (fixed["file"], fixed["base"]))
+        self.assertEqual(result["date"], "2026-04-10")
+        self.assertIsNone(result["through"])
+        self.assertEqual(result["coverage"], {"scope": "listed_only", "unlisted": "unknown",
+                                              "identity": "text_only"})
+        self.assertEqual(len(result["rows"]), 4)
+        self.assertNotIn("120.35", json.dumps(result))
+        self.assertIn({"account": "甲", "item": "基金X-A", "field": "数量", "value": "37.00",
+                       "unit": "份", "as_of": "2026-04-10 10:08", "source": "复核",
+                       "line": 10, "carried": False, "position": "held"}, result["rows"])
+        for row in result["rows"]:
+            cells = [row[k] for k in ("account", "item", "field", "value", "unit", "as_of", "source")]
+            self.assertEqual(before.splitlines()[row["line"] - 1], "| " + " | ".join(cells) + " |")
+        self.assertEqual(self.contents(fixed), before)
+        self.assertEqual(self.invoke("latest"), {"file": fixed["file"], "base": fixed["base"]})
+
+    def test_read_distinguishes_carried_quantity_zero_and_dated_evidence(self):
+        saved = self.invoke("update", data=self.batch)
+        partial = self.save("2026-04-12", saved["base"],
+                            ["乙", "人民币", "冻结", "80", "元", "", "明细"])
+        result = self.invoke("read")
+        self.assertEqual(result["date"], "2026-04-12")
+        self.assertEqual([(r["field"], r["value"], r["as_of"], r["position"]) for r in result["rows"]
+                          if r["carried"] and r["field"] == "数量"],
+                         [("数量", "120.35", "2026-04-10 10:06", "held")])
+        self.assertEqual([(r["field"], r["as_of"], r["position"]) for r in result["rows"]
+                          if not r["carried"]], [("冻结", "2026-04-12", None)])
+        self.save("2026-04-14", partial["base"], ["甲", "基金X-A", "数量", "0.00", "份", "", "清仓确认"])
+        latest = self.invoke("read")
+        self.assertEqual([(r["field"], r["position"]) for r in latest["rows"] if r["account"] == "甲"],
+                         [("数量", "zero")])
+        past = self.invoke("read", "2026-04-13")
+        self.assertEqual((past["through"], past["date"], past["base"]),
+                         ("2026-04-13", "2026-04-12", partial["base"]))
+        self.assertEqual([(r["position"], r["as_of"]) for r in past["rows"] if r["position"]],
+                         [("held_as_of", "2026-04-10 10:06")])
+        self.assertEqual(self.invoke("read", "2026-04-10")["base"], saved["base"])
+        self.assertFalse((self.storage / "2026-04-13").exists())
+
+    def test_read_never_hides_a_missing_newer_file_behind_an_old_balance(self):
+        self.assertIn("not_found", self.invoke("read", reject=True))
+        self.assertFalse(self.storage.exists())
+        saved = self.invoke("update", data=self.batch)
+        self.assertIn("not_found", self.invoke("read", "2026-04-09", reject=True))
+        newer = self.storage / "2026-04-12"
+        newer.mkdir()
+        self.assertIn("missing_file", self.invoke("read", reject=True))
+        self.assertEqual(list(newer.iterdir()), [])
+        self.assertEqual(self.invoke("read", "2026-04-11")["base"], saved["base"])
+        self.assertEqual(self.invoke("latest")["base"], saved["base"])
+
+    def test_read_requires_the_same_format_as_update_without_disclosing_bad_content(self):
+        saved = self.invoke("update", data=self.batch)
+        newer = self.save("2026-04-12", saved["base"], ["乙", "人民币", "现金", "450", "元", "", "复核"])
+        path = self.task / newer["file"]
+        body = path.read_bytes()
+        for edited in (body + b"private-marker", body + b"\xff", body.replace(b"120.35", b"1e9"),
+                       body.replace("份".encode(), "份|".encode()), body.replace(b"10:06", b"25:30")):
+            path.write_bytes(edited)
+            self.assertIn("invalid_snapshot", self.invoke("read", reject=True))
+            self.assertEqual(path.read_bytes(), edited)
+        self.assertEqual(self.invoke("read", "2026-04-10")["base"], saved["base"])
+
+    def test_read_preserves_ambiguous_labels_without_inventing_balances_or_executions(self):
+        # An order for 100 with 37 filled and 63 outstanding is external evidence.
+        # Only confirmed absolute balances and their original labels reach the snapshot.
+        rows = [
+            ["甲", "同名", "数量", "37", "股", "11:21", "持仓"],
+            ["甲", "同名", "可卖", "0", "股", "11:21", "持仓"],
+            ["乙", "同名", "数量", "45", "份", "", "份额"],
+            ["甲", "123 同名（港）", "数量", "50", "股", "", "持仓"],
+            ["甲", "123 同名（沪）", "市值", "81", "元", "", "持仓"],
+            ["乙", "同名-A", "市值", "15.20", "元", "", "明细"],
+            ["乙", "同名-C", "市值", "10", "元", "", "明细"],
+            ["乙", "基金合计", "市值", "25.20", "元", "", "汇总"],
+            ["乙", "账户汇总", "总额", "125.20", "元", "", "汇总"],
+            ["乙", "人民币", "现金", "100", "元", "", "余额"],
+            ["乙", "人民币", "冻结", "20", "元", "", "余额"],
+            ["乙", "人民币", "可用", "80", "元", "", "余额"],
+            ["乙", "赎回款", "在途", "10", "元", "", "确认单"],
+        ]
+        self.save("2026-04-10", "none", *rows)
+        result = self.invoke("read")
+        self.assertEqual(set(result), {"schema", "file", "base", "date", "through", "coverage", "rows"})
+        self.assertCountEqual([(r["account"], r["item"], r["field"], r["value"], r["unit"], r["source"])
+                               for r in result["rows"]], [(*row[:5], row[6]) for row in rows])
+        self.assertCountEqual([(r["account"], r["item"]) for r in result["rows"] if r["position"]],
+                              [("甲", "同名"), ("乙", "同名"), ("甲", "123 同名（港）")])
 
     def test_no_fallback_to_research_legacy_or_sibling_storage(self):
         for name in ("2026-04-09/portfolio.md", "archive/2026-04-10/portfolio.md",
@@ -130,6 +229,8 @@ class Holdings(unittest.TestCase):
             row[index] = value
             self.save("2026-04-10", "none", row, reject=True)
         self.invoke("latest", "../../private-marker", reject=True)
+        for args in (("../../private-marker",), ("2026-02-30",), ("2026-04-10", "private-marker")):
+            self.invoke("read", *args, reject=True)
         self.assertFalse(self.storage.exists())
 
     def test_cannot_escape_via_linked_root_date_or_file(self):
@@ -148,6 +249,26 @@ class Holdings(unittest.TestCase):
         self.invoke("latest", reject=True)
         self.invoke("update", data=self.batch, reject=True)
         self.assertEqual(file.read_text(encoding="utf-8"), "private-marker")
+
+    def test_read_rejects_linked_valid_snapshots_and_non_regular_or_unbounded_input(self):
+        saved = self.invoke("update", data=self.batch)
+        original = self.task / saved["file"]
+        outside = self.task / "other"
+        self.storage.rename(outside)
+        for path in (self.storage, original.parent, original):
+            path.parent.mkdir(exist_ok=True)
+            path.symlink_to(outside / path.relative_to(self.storage))
+            self.invoke("read", reject=True)
+            path.unlink()
+        original.hardlink_to(outside / original.relative_to(self.storage))
+        self.invoke("read", reject=True)
+        original.unlink()
+        os.mkfifo(original)
+        self.invoke("read", reject=True)
+        original.unlink()
+        for body in (b"", b"x" * 524289):
+            original.write_bytes(body)
+            self.invoke("read", reject=True)
 
     def test_busy_writer_does_not_overwrite_or_leave_a_lock_file(self):
         import fcntl

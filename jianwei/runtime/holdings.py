@@ -154,7 +154,7 @@ def read_file(folder: int) -> bytes:
         return body
 
 
-def latest(root: int, through: str | None = None) -> tuple[str, bytes]:
+def latest(root: int, through: str | None = None, *, skip_missing: bool = True) -> tuple[str, bytes]:
     dates = sorted((name for name in os.listdir(root) if DAY.fullmatch(name)
                     and (through is None or name <= through)), reverse=True)
     for day in dates:
@@ -162,7 +162,8 @@ def latest(root: int, through: str | None = None) -> tuple[str, bytes]:
             with directory(root, checked_date(day)) as folder:
                 return day, read_file(folder)
         except FileNotFoundError:
-            continue
+            if not skip_missing:
+                raise Invalid("missing_file 所选日期目录缺少持仓原件，需先核实。") from None
     return "", b""
 
 
@@ -170,6 +171,34 @@ def metadata(day: str, body: bytes) -> dict:
     if not day:
         return {"file": None, "base": "none"}
     return {"file": f"holdings/{day}/{FILE}", "base": hashlib.sha256(body).hexdigest()}
+
+
+def projection(day: str, body: bytes, through: str | None) -> dict:
+    require(day, "not_found 指定范围没有持仓快照。")
+    try:
+        current, _ = parse(day, body)
+    except ValueError:
+        raise Invalid("invalid_snapshot 快照格式不支持或内容无效，请核实原件。") from None
+    # parse verifies the canonical, one-line-per-row table in source order.
+    first = body.partition(HEADER.encode("utf-8"))[0].count(b"\n") + HEADER.count("\n") + 1
+    rows = []
+    for line, row in enumerate(current.values(), first):
+        account, item, field, value, unit, stamp, source = row
+        position = None
+        if field == "数量":
+            position = "held_as_of" if through else "held"
+            if Decimal(value) == 0:
+                position = "zero"
+        rows.append({
+            "account": account, "item": item, "field": field, "value": value, "unit": unit,
+            "as_of": stamp, "source": source, "line": line, "carried": stamp[:10] < day,
+            "position": position,
+        })
+    return {
+        "schema": "jianwei.holdings.v1", **metadata(day, body), "date": day, "through": through,
+        "coverage": {"scope": "listed_only", "unlisted": "unknown", "identity": "text_only"},
+        "rows": rows,
+    }
 
 
 def publish(folder: int, body: bytes) -> None:
@@ -211,13 +240,16 @@ def run(args: list[str]) -> dict:
     require(os.name == "posix" and hasattr(os, "O_NOFOLLOW"), "当前平台不支持受限持仓目录操作。")
     if args == ["update"]:
         return update(*read_batch())
-    require(len(args) in (1, 2) and args[0] == "latest", "用 latest [YYYY-MM-DD] 查询，update 从标准输入更新。")
+    require(len(args) in (1, 2) and args[0] in {"latest", "read"},
+            "用 latest 或 read [YYYY-MM-DD] 查询，update 从标准输入更新。")
+    read = args[0] == "read"
     through = checked_date(args[1]) if len(args) == 2 else None
     try:
         with directory(None, "holdings") as root:
-            return metadata(*latest(root, through))
+            day, body = latest(root, through, skip_missing=not read)
     except FileNotFoundError:
-        return metadata("", b"")
+        day, body = "", b""
+    return projection(day, body, through) if read else metadata(day, body)
 
 
 if __name__ == "__main__":
